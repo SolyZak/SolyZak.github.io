@@ -114,9 +114,8 @@ nav .links a:hover{color:var(--ink)}
 #kbTip{position:fixed;z-index:5;transform:translate(-50%,-130%);font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff;background:#2563eb;padding:6px 12px;border-radius:7px;opacity:0;transition:.15s;pointer-events:none}
 .stackline{margin-top:16px;text-align:center;color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:13px}
 /* projects — horizontal scroll gallery (cards slide across as you scroll) */
-.projects-viewport{overflow:hidden}
-.projects{display:flex;gap:24px;padding:0 7vw;width:max-content;will-change:transform}
-.proj{flex:0 0 clamp(300px,30vw,400px);background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .3s,transform .3s;min-height:250px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(10,30,60,.05)}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.proj{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .3s,transform .3s;min-height:250px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(10,30,60,.05)}
 .proj:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(10,30,60,.12)}
 .proj-body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
 .proj .no{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px}
@@ -141,7 +140,7 @@ nav .links a:hover{color:var(--ink)}
 .card-media.is-private svg{width:28px;height:28px;opacity:.85}
 .card-media.is-private span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8fb0e6}
 /* featured (wider) card + click-to-swap gallery */
-.proj.featured{flex:0 0 clamp(320px,56vw,660px)}
+.proj.featured{grid-column:span 2}
 .card-thumbs{display:flex;gap:8px;padding:14px 26px 0}
 .card-thumbs button{flex:1;aspect-ratio:16/10;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55;transition:opacity .2s}
 .card-thumbs button:hover{opacity:.85}
@@ -170,15 +169,14 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   /* phones/small tablets: drop the heavy 3D layer and the sections that only exist to host it */
   #stage{display:none}#anatomy{display:none}.winstack{display:none}
   .kbwrap{display:none}.stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  /* Projects carousel: horizontal touch swipe. touch-action:pan-x lets vertical gestures pass
-     straight through to page scroll (no scroll trap); overscroll-behavior stops back-swipe hijack. */
-  .projects-viewport{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
-  .projects{padding:0 20px}.proj{flex-basis:80vw;scroll-snap-align:center}.proj.featured{flex-basis:86vw}
+  .projects-grid{grid-template-columns:repeat(2,1fr)}   /* tablet: 2 columns (featured spans both) */
   nav .links{display:none}.termhold{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:30px}
   .copy{max-width:100%}#capL,#capR,#specPanel{display:none}
   .btn{padding:12px 22px}        /* larger tap target on touch */
   .scene{min-height:auto;padding:110px 0}#hero{padding-top:90px}
 }
+/* mobile: Projects becomes a single column */
+@media(max-width:600px){ .projects-grid{grid-template-columns:1fr} .proj.featured{grid-column:auto} }
 /* small phones (≤480px): tighten padding, keep everything readable & tappable */
 @media(max-width:480px){
   .wrap{padding:0 22px}
@@ -186,7 +184,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   #hero .wrap,.disc .wrap{padding-left:22px;padding-right:22px}
   .block{padding:84px 0}.head{margin-bottom:34px}
   .contact{min-height:auto;padding:70px 0}
-  .proj{flex-basis:85vw}.proj-body{padding:22px 22px 24px}.proj.featured{flex-basis:90vw}.projects{padding:0 16px}
+  .proj-body{padding:22px 22px 24px}
   .band .txt{padding-bottom:12vh}
   .foot{justify-content:center;text-align:center}
 }
@@ -197,8 +195,6 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   .reveal{opacity:1 !important;transform:none !important}
   #stage,#anatomy,.winstack,.kbwrap,.hint{display:none !important}
   .stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .projects{width:auto;flex-wrap:wrap;justify-content:center;transform:none !important;padding:0 40px}
-  .projects-viewport{overflow:visible}
   .scene{min-height:auto;padding:96px 0}#hero{padding-top:124px}
 }
 </style>
@@ -296,9 +292,9 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 
 <!-- PROJECTS -->
 <section class="block" id="projects">
-  <div class="wrap"><div class="head reveal" data-r><div class="eyebrow">// selected work</div><h2 class="thin">Projects.</h2><p>Selected work across data, ML and full-stack. Scroll to move through them.</p></div></div>
-  <div class="projects-viewport">
-    <div class="projects">
+  <div class="wrap">
+    <div class="head reveal" data-r><div class="eyebrow">// selected work</div><h2 class="thin">Projects.</h2><p>Selected work across data, ML and full-stack — from quant research to clinical software.</p></div>
+    <div class="projects-grid">
       <article class="proj featured">
         <div class="card-media"><span class="flag">Featured</span><img data-src="assets/projects/patient-management-record.jpg" width="1200" height="833" loading="lazy" decoding="async" alt="ClinicApp patient record screen showing vitals, a highlighted allergy alert, and visit notes"></div>
         <div class="card-thumbs" role="group" aria-label="More Patient Management screenshots">
@@ -656,27 +652,14 @@ gsap.registerPlugin(ScrollTrigger);
 if(REDUCE){ gsap.set('[data-r]',{opacity:1,y:0}); }
 else { gsap.utils.toArray('[data-r]').forEach(el=>{gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});}); }
 
-/* projects: horizontal gallery driven by vertical scroll (desktop). Mobile uses native swipe. */
-(function(){
-  const track=document.querySelector('#projects .projects');
-  if(!track || innerWidth<=900 || REDUCE) return;
-  const dist=()=>Math.max(0, track.scrollWidth - innerWidth);
-  if(dist()<40) return;                    // nothing to slide if the cards already fit
-  gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{
-    trigger:'#projects',start:'top top',end:()=>'+='+dist(),
-    pin:true,scrub:1,anticipatePin:1,invalidateOnRefresh:true}});
-})();
-
-/* lazy-load project images only as the section nears the viewport — keeps them off the initial page load.
-   After each image loads (and after fonts settle) we refresh ScrollTrigger, so the pinned carousel's width
-   is always measured from the FINAL, full-size cards and the horizontal scroll always reaches the last card. */
+/* Projects is a plain CSS grid now — no scroll-jacking, pinning, or width measurement.
+   Just lazy-load the real project images as they near the viewport. */
 (function(){
   const imgs=document.querySelectorAll('#projects img[data-src]');
-  let rt; const refresh=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(window.ScrollTrigger) ScrollTrigger.refresh(); },120); };
-  const load=i=>{ if(!i.dataset.src) return; i.addEventListener('load',refresh,{once:true}); i.src=i.dataset.src; i.removeAttribute('data-src'); };
-  if(!('IntersectionObserver' in window)){ imgs.forEach(load); }
-  else { const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{ if(e.isIntersecting){ load(e.target); obs.unobserve(e.target); } }),{rootMargin:'500px 0px'}); imgs.forEach(i=>io.observe(i)); }
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(refresh);
+  const load=i=>{ if(i.dataset.src){ i.src=i.dataset.src; i.removeAttribute('data-src'); } };
+  if(!('IntersectionObserver' in window)){ imgs.forEach(load); return; }
+  const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{ if(e.isIntersecting){ load(e.target); obs.unobserve(e.target); } }),{rootMargin:'500px 0px'});
+  imgs.forEach(i=>io.observe(i));
 })();
 
 /* featured case-study card: click a thumbnail to swap the main image (works on touch & mouse, no motion) */
