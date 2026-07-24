@@ -64,6 +64,7 @@ nav .links a:hover{color:var(--ink)}
 #specPanel .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 #specPanel .v{font-size:14px;font-weight:500}
 /* editorial discipline */
+.disc{overflow-x:clip}   /* the software-dev window-stack can peek a few px past the edge at ~1024px */
 .disc .copy h2{font-weight:200;font-size:clamp(38px,5.6vw,82px);letter-spacing:-.02em;line-height:.98}
 .disc .num{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:.12em}
 .disc p{color:var(--mut);font-size:17px;line-height:1.6;margin-top:16px;font-weight:300;max-width:430px}
@@ -144,10 +145,25 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   /* phones/small tablets: drop the heavy 3D layer and the sections that only exist to host it */
   #stage{display:none}#anatomy{display:none}.winstack{display:none}
   .kbwrap{display:none}.stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .projects-viewport{overflow-x:auto;-webkit-overflow-scrolling:touch}.projects{padding:0 20px}.proj{flex-basis:80vw}
+  /* Projects carousel: horizontal touch swipe. touch-action:pan-x lets vertical gestures pass
+     straight through to page scroll (no scroll trap); overscroll-behavior stops back-swipe hijack. */
+  .projects-viewport{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .projects{padding:0 20px}.proj{flex-basis:80vw;scroll-snap-align:center}
   nav .links{display:none}.termhold{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:30px}
   .copy{max-width:100%}#capL,#capR,#specPanel{display:none}
+  .btn{padding:12px 22px}        /* larger tap target on touch */
   .scene{min-height:auto;padding:110px 0}#hero{padding-top:90px}
+}
+/* small phones (≤480px): tighten padding, keep everything readable & tappable */
+@media(max-width:480px){
+  .wrap{padding:0 22px}
+  nav{padding:16px 22px}
+  #hero .wrap,.disc .wrap{padding-left:22px;padding-right:22px}
+  .block{padding:84px 0}.head{margin-bottom:34px}
+  .contact{min-height:auto;padding:70px 0}
+  .proj{flex-basis:85vw;padding:24px}.projects{padding:0 16px}
+  .band .txt{padding-bottom:12vh}
+  .foot{justify-content:center;text-align:center}
 }
 /* ---- reduced motion: no scroll-driven 3D, no large motion; fully static & readable ---- */
 @media (prefers-reduced-motion: reduce){
@@ -210,7 +226,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 
 <!-- CINEMATIC BAND -->
 <section class="band">
-  <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2000&q=70" alt="data center">
+  <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=68" alt="Rows of servers in a data center" loading="lazy" decoding="async">
   <div class="grad"></div>
   <div class="wrap"><div class="txt">
     <h3 class="thin">Infrastructure that runs 24/7.</h3>
@@ -291,13 +307,6 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 }}
 </script>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-
-const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const clock=new THREE.Clock();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);
@@ -308,7 +317,18 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function webglAvailable(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
 const STATIC = IS_MOBILE || REDUCE || !webglAvailable();
 
-const stageCanvas=document.getElementById('stage');
+if(!STATIC){
+  // Three.js is fetched ONLY for the full 3D experience — phones / reduced-motion / no-WebGL never download it.
+  Promise.all([
+    import('three'),
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/environments/RoomEnvironment.js'),
+    import('three/addons/geometries/RoundedBoxGeometry.js'),
+    import('three/addons/libs/meshopt_decoder.module.js')
+  ]).then(([THREE,{GLTFLoader},{RoomEnvironment},{RoundedBoxGeometry},{MeshoptDecoder}])=>{
+  const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const clock=new THREE.Clock();
+
+  const stageCanvas=document.getElementById('stage');
 const scene=new THREE.Scene();
 scene.add(new THREE.AmbientLight(0xffffff,0.85));
 const key=new THREE.DirectionalLight(0xffffff,2.0); key.position.set(4,7,6); scene.add(key);
@@ -317,10 +337,10 @@ const cam=new THREE.PerspectiveCamera(38,1,0.1,100); cam.position.set(0,0.3,6);
 let renderer=null;
 if(!STATIC){
   try{
-    renderer=new THREE.WebGLRenderer({canvas:stageCanvas,antialias:true,alpha:true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer=new THREE.WebGLRenderer({canvas:stageCanvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));   // cap DPR: retina renders ~44% fewer fragments
     renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
-    const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+    const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; pmrem.dispose();
   }catch(e){ renderer=null; }
 }
 
@@ -490,13 +510,31 @@ function updateHand(){
 }
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
 resize(); addEventListener('resize',resize);
-function tick(){updateKeyboard();updateStations();updateHand();renderer.render(scene,cam);requestAnimationFrame(tick);} if(renderer) tick();
+/* Render only while a 3D section is on-screen AND the tab is visible — saves GPU/battery,
+   and stops the fixed full-screen canvas from re-rendering once you scroll past all the 3D. */
+let stageRAF=null, stageInView=true;
+function stageFrame(){ updateKeyboard(); updateStations(); updateHand(); renderer.render(scene,cam); stageRAF=requestAnimationFrame(stageFrame); }
+function stageStart(){ if(renderer && stageRAF==null && stageInView && !document.hidden) stageRAF=requestAnimationFrame(stageFrame); }
+function stageStop(){ if(stageRAF!=null){ cancelAnimationFrame(stageRAF); stageRAF=null; } }
+if(renderer){
+  if('IntersectionObserver' in window){
+    const seen=new Set();
+    const io=new IntersectionObserver(es=>{
+      es.forEach(e=> e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      stageInView = seen.size>0;
+      stageInView ? stageStart() : stageStop();
+    }, {rootMargin:'200px 0px'});
+    ['hero','anatomy','d1','d2'].forEach(id=>{const el=document.getElementById(id); if(el) io.observe(el);});
+  }
+  document.addEventListener('visibilitychange',()=>{ document.hidden ? stageStop() : stageStart(); });
+  stageStart();
+}
 
 /* ---- skills keyboard ---- */
 function buildSkills(canvas){
   const skills=[{n:'Python',f:'python/python-original'},{n:'Pandas',f:'pandas/pandas-original'},{n:'NumPy',f:'numpy/numpy-original'},{n:'PyTorch',f:'pytorch/pytorch-original'},{n:'sklearn',f:'scikitlearn/scikitlearn-original'},{n:'Spark',f:'apachespark/apachespark-original'},{n:'Kafka',f:'apachekafka/apachekafka-original'},{n:'Airflow',f:'apacheairflow/apacheairflow-original'},{n:'Postgres',f:'postgresql/postgresql-original'},{n:'Docker',f:'docker/docker-original'},{n:'Kubernetes',f:'kubernetes/kubernetes-plain'},{n:'AWS',f:'amazonwebservices/amazonwebservices-original-wordmark'},{n:'FastAPI',f:'fastapi/fastapi-original'},{n:'React',f:'react/react-original'},{n:'TypeScript',f:'typescript/typescript-original'},{n:'Git',f:'git/git-original'},{n:'Terraform',f:'terraform/terraform-original'},{n:'Linux',f:'linux/linux-original'}];
-  const r2=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});r2.setPixelRatio(Math.min(devicePixelRatio,2));r2.outputColorSpace=THREE.SRGBColorSpace;r2.toneMapping=THREE.ACESFilmicToneMapping;r2.toneMappingExposure=1.1;
-  const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r2);sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+  const r2=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});r2.setPixelRatio(Math.min(devicePixelRatio,1.5));r2.outputColorSpace=THREE.SRGBColorSpace;r2.toneMapping=THREE.ACESFilmicToneMapping;r2.toneMappingExposure=1.1;
+  const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r2);sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;pm.dispose();
   sc.add(new THREE.AmbientLight(0xffffff,0.5));const k2=new THREE.DirectionalLight(0xffffff,1.5);k2.position.set(3,8,5);sc.add(k2);
   const a=new THREE.PointLight(0xdbe8ff,30,40);a.position.set(-7,5,4);sc.add(a);const b=new THREE.PointLight(0xffffff,24,40);b.position.set(7,5,2);sc.add(b);
   const c2=new THREE.PerspectiveCamera(38,1,0.1,100);c2.position.set(0,5.9,7.5);c2.lookAt(0,-0.8,0);
@@ -506,10 +544,23 @@ function buildSkills(canvas){
   const ray=new THREE.Raycaster();const ptr=new THREE.Vector2(-2,-2);let active=-1;const tip=document.getElementById('kbTip');
   canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';});
   canvas.addEventListener('pointerleave',()=>ptr.set(-2,-2));
-  function fit(){const w=canvas.clientWidth||1,h=canvas.clientHeight||1;if(canvas.width!==Math.floor(w*devicePixelRatio)||canvas.height!==Math.floor(h*devicePixelRatio)){r2.setSize(w,h,false);c2.aspect=w/h;c2.updateProjectionMatrix();}}
-  function loop(){fit();const t=clock.getElapsedTime();board.position.y=Math.sin(t*1.1)*0.28;ray.setFromCamera(ptr,c2);const hit=ray.intersectObjects(keys.map(k=>k.cap),false);active=hit.length?keys.map(k=>k.cap).indexOf(hit[0].object):-1;keys.forEach((k,i)=>{const wave=Math.sin(t*1.6+k.phase)*0.06;const press=(i===active)?-0.16:0;k.g.position.y+=((wave+press)-k.g.position.y)*0.2;k.cap.material.emissive.setHex(i===active?0x1e40af:0x000000);});tip.style.opacity=active>=0?1:0;if(active>=0)tip.textContent=skills[active].n;r2.render(sc,c2);requestAnimationFrame(loop);} loop();
+  const KBDPR=Math.min(devicePixelRatio,1.5);
+  function fit(){const w=canvas.clientWidth||1,h=canvas.clientHeight||1;if(canvas.width!==Math.floor(w*KBDPR)||canvas.height!==Math.floor(h*KBDPR)){r2.setSize(w,h,false);c2.aspect=w/h;c2.updateProjectionMatrix();}}
+  function loop(){fit();const t=clock.getElapsedTime();board.position.y=Math.sin(t*1.1)*0.28;ray.setFromCamera(ptr,c2);const hit=ray.intersectObjects(keys.map(k=>k.cap),false);active=hit.length?keys.map(k=>k.cap).indexOf(hit[0].object):-1;keys.forEach((k,i)=>{const wave=Math.sin(t*1.6+k.phase)*0.06;const press=(i===active)?-0.16:0;k.g.position.y+=((wave+press)-k.g.position.y)*0.2;k.cap.material.emissive.setHex(i===active?0x1e40af:0x000000);});tip.style.opacity=active>=0?1:0;if(active>=0)tip.textContent=skills[active].n;r2.render(sc,c2);kbRAF=requestAnimationFrame(loop);}
+  /* only run the skills keyboard while its section is on-screen and the tab is visible */
+  let kbRAF=null, kbInView=true;
+  function kbStart(){ if(kbRAF==null && kbInView && !document.hidden) kbRAF=requestAnimationFrame(loop); }
+  function kbStop(){ if(kbRAF!=null){ cancelAnimationFrame(kbRAF); kbRAF=null; } }
+  if('IntersectionObserver' in window){
+    const sec=document.getElementById('stack');
+    if(sec){ new IntersectionObserver(es=>{ kbInView=es.some(e=>e.isIntersecting); kbInView?kbStart():kbStop(); },{rootMargin:'200px 0px'}).observe(sec); }
+  }
+  document.addEventListener('visibilitychange',()=>{ document.hidden?kbStop():kbStart(); });
+  kbStart();
 }
-if(!STATIC) buildSkills(document.getElementById('stackCanvas'));
+buildSkills(document.getElementById('stackCanvas'));
+  }).catch(err=>console.warn('[3D] not loaded:',err));
+}
 
 /* software-dev window stack: shuffle the front card every few seconds */
 const stackEl=document.getElementById('winstack');
