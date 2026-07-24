@@ -6,13 +6,15 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <title>Soly — Data Engineer · ML Engineer · Software Engineer</title>
+<meta name="description" content="Soliman Shawkat — Data Engineer, ML Engineer and Software Engineer. I design data pipelines, train and deploy ML models, and ship full-stack products end to end.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230f1419'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Arial,sans-serif'%20font-size='20'%20font-weight='700'%20fill='white'%20text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <style>
-:root{--ink:#0f1419;--mut:#69727f;--soft:#f4f7fb;--line:rgba(8,20,40,.10);--accent:#2563eb;--panel:#eef3f9}
+:root{--ink:#0f1419;--mut:#556070;--soft:#f4f7fb;--line:rgba(8,20,40,.10);--accent:#2563eb;--panel:#eef3f9}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{font-family:'Inter',sans-serif;color:var(--ink);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -105,7 +107,8 @@ nav .links a:hover{color:var(--ink)}
   /* soft contact shadow so the keyboard rests on the page instead of floating */
   background:radial-gradient(30% 12% at 50% 74%, rgba(28,42,72,.18), rgba(28,42,72,.06) 54%, transparent 76%)}
 #stackCanvas{position:absolute;inset:0;width:100%;height:100%}
-.stack-chips{display:none}
+/* desktop: chips are visually hidden but read by screen readers (the 3D keyboard is decorative) */
+.stack-chips{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .stack-chips span{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);border:1px solid var(--line);padding:9px 15px;border-radius:30px;background:#fff;box-shadow:0 4px 14px rgba(10,30,60,.05)}
 #kbTip{position:fixed;z-index:5;transform:translate(-50%,-130%);font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff;background:#2563eb;padding:6px 12px;border-radius:7px;opacity:0;transition:.15s;pointer-events:none}
 .stackline{margin-top:16px;text-align:center;color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:13px}
@@ -115,7 +118,7 @@ nav .links a:hover{color:var(--ink)}
 .proj{flex:0 0 clamp(300px,30vw,400px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;transition:box-shadow .3s,transform .3s;min-height:250px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(10,30,60,.05)}
 .proj:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(10,30,60,.12)}
 .proj .no{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px}
-.proj h4{font-size:21px;margin:12px 0 8px;font-weight:500}
+.proj h3{font-size:21px;margin:12px 0 8px;font-weight:500}
 .proj p{color:var(--mut);font-size:14.5px;line-height:1.55;flex:1;font-weight:300}
 .proj .ts{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 .proj .ts span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);border:1px solid var(--line);padding:4px 9px;border-radius:30px}
@@ -126,26 +129,44 @@ nav .links a:hover{color:var(--ink)}
 .contact h2{font-weight:200;font-size:clamp(40px,7vw,104px);letter-spacing:-.03em;line-height:.98}
 .contact p{color:var(--mut);margin:20px 0 30px;font-size:17px}
 footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-index:2}
-.bigname{font-weight:200;font-size:clamp(70px,21vw,320px);letter-spacing:-.05em;line-height:.8;text-align:center;color:#e7edf5}
+.bigname{font-weight:200;font-size:clamp(70px,21vw,320px);letter-spacing:-.05em;line-height:.8;text-align:center;color:#7f8899}
 .foot{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px;margin-top:24px;flex-wrap:wrap;gap:14px}
 .foot a:hover{color:var(--ink)}
 .reveal{opacity:0;transform:translateY(36px)}
 .hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:4;color:var(--mut);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;opacity:.7}
+/* ---- accessibility ---- */
+.skip-link{position:fixed;top:-70px;left:14px;z-index:100;background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;transition:top .18s ease}
+.skip-link:focus{top:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:900px){
   /* phones/small tablets: drop the heavy 3D layer and the sections that only exist to host it */
   #stage{display:none}#anatomy{display:none}.winstack{display:none}
-  .kbwrap{display:none}.stack-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+  .kbwrap{display:none}.stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
   .projects-viewport{overflow-x:auto;-webkit-overflow-scrolling:touch}.projects{padding:0 20px}.proj{flex-basis:80vw}
   nav .links{display:none}.termhold{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:30px}
   .copy{max-width:100%}#capL,#capR,#specPanel{display:none}
   .scene{min-height:auto;padding:110px 0}#hero{padding-top:90px}
 }
+/* ---- reduced motion: no scroll-driven 3D, no large motion; fully static & readable ---- */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1 !important;transform:none !important}
+  #stage,#anatomy,.winstack,.kbwrap,.hint{display:none !important}
+  .stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .projects{width:auto;flex-wrap:wrap;justify-content:center;transform:none !important;padding:0 40px}
+  .projects-viewport{overflow:visible}
+  .scene{min-height:auto;padding:96px 0}#hero{padding-top:124px}
+}
 </style>
 </head>
 <body>
-<div id="bg"></div>
-<canvas id="stage"></canvas>
-<div id="kbTip"></div>
+<a class="skip-link" href="#maincontent">Skip to content</a>
+<div id="bg" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="kbTip" aria-hidden="true"></div>
 
 <nav>
   <div class="brand">Soly<span class="accent">.</span></div>
@@ -153,6 +174,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   <a class="btn" href="#contact">Get in touch</a>
 </nav>
 
+<main id="maincontent">
 <!-- HERO -->
 <header class="scene" id="hero">
   <div class="wrap"><div class="copy">
@@ -227,7 +249,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 <!-- STACK -->
 <section class="block" id="stack">
   <div class="wrap"><div class="head reveal" data-r><h2 class="thin">The stack I reach for.</h2><p>Every one is a tool I work with, day to day.</p></div></div>
-  <div class="wrap"><div class="kbwrap"><canvas id="stackCanvas"></canvas></div></div>
+  <div class="wrap"><div class="kbwrap"><canvas id="stackCanvas" aria-hidden="true"></canvas></div></div>
   <div class="wrap"><div class="stack-chips"><span>Python</span><span>Pandas</span><span>NumPy</span><span>PyTorch</span><span>scikit-learn</span><span>Spark</span><span>Kafka</span><span>Airflow</span><span>Postgres</span><span>Docker</span><span>Kubernetes</span><span>AWS</span><span>FastAPI</span><span>React</span><span>TypeScript</span><span>Git</span><span>Terraform</span><span>Linux</span></div></div>
 </section>
 
@@ -236,14 +258,14 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   <div class="wrap"><div class="head reveal" data-r><div class="eyebrow">// selected work</div><h2 class="thin">Projects.</h2><p>Selected work across data, ML and full-stack. Scroll to move through them.</p></div></div>
   <div class="projects-viewport">
     <div class="projects">
-      <div class="proj"><div class="no">01</div><h4>EGX Quant — Long-Short Equity Strategy</h4><p>Systematic long-short trading strategy for Egyptian Exchange equities with statistically significant backtest results.</p><div class="ts"><span>Python</span><span>pandas</span><span>NumPy</span><span>Quantitative Finance</span></div><a class="proj-link" href="https://github.com/SolyZak/egx-quant" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">02</div><h4>Egypt Market News Scraper</h4><p>Tests the scrapability and reliability of 16 Egyptian &amp; international news and market sources, feeding a downstream Egypt market-analysis pipeline.</p><div class="ts"><span>Python</span><span>requests</span><span>BeautifulSoup</span></div><a class="proj-link" href="https://github.com/SolyZak/egypt-market-news-scraper" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">03</div><h4>Regional Data Pipeline</h4><p>ETL pipeline with staging, star schema, and incremental loading for analytics.</p><div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>Pandas</span><span>ETL</span></div><a class="proj-link" href="https://github.com/SolyZak/acme-security-data-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">04</div><h4>MNIST Neural Network From Scratch</h4><p>Feed-forward neural network built entirely from scratch using NumPy — 90%+ accuracy, no deep-learning frameworks.</p><div class="ts"><span>Python</span><span>NumPy</span><span>Neural Networks</span><span>Matplotlib</span></div><a class="proj-link" href="https://github.com/SolyZak/Number-Classification" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">05</div><h4>Conversion Prediction Model</h4><p>ML classification model predicting customer conversions from engagement data.</p><div class="ts"><span>Python</span><span>Pandas</span><span>scikit-learn</span><span>Data Science</span></div><a class="proj-link" href="https://github.com/SolyZak/acme-security-data-science" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">06</div><h4>Automated Greenhouse System</h4><p>Arduino-based precision-agriculture system — 88% higher harvest rate and 50% yield improvement vs. manual control.</p><div class="ts"><span>Arduino</span><span>C++</span><span>IoT</span><span>Sensors</span><span>Automation</span></div></div>
-      <div class="proj"><div class="no">07</div><h4>Patient Management System</h4><p>Full-stack desktop app for pulmonary &amp; critical-care patient records, with JWT auth and one-click backup/restore.</p><div class="ts"><span>Python</span><span>FastAPI</span><span>React</span><span>SQLite</span><span>JWT</span></div><a class="proj-link" href="https://github.com/SolyZak/ClinicApp" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">08</div><h4>Project Time Tracker</h4><p>Full-stack web app for logging and managing work hours across projects, with role-based access.</p><div class="ts"><span>React</span><span>TypeScript</span><span>Flask</span><span>Vite</span><span>Bootstrap</span></div><a class="proj-link" href="https://github.com/SolyZak/IndividualProject" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">01</div><h3>EGX Quant — Long-Short Equity Strategy</h3><p>Systematic long-short trading strategy for Egyptian Exchange equities with statistically significant backtest results.</p><div class="ts"><span>Python</span><span>pandas</span><span>NumPy</span><span>Quantitative Finance</span></div><a class="proj-link" href="https://github.com/SolyZak/egx-quant" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">02</div><h3>Egypt Market News Scraper</h3><p>Tests the scrapability and reliability of 16 Egyptian &amp; international news and market sources, feeding a downstream Egypt market-analysis pipeline.</p><div class="ts"><span>Python</span><span>requests</span><span>BeautifulSoup</span></div><a class="proj-link" href="https://github.com/SolyZak/egypt-market-news-scraper" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">03</div><h3>Regional Data Pipeline</h3><p>ETL pipeline with staging, star schema, and incremental loading for analytics.</p><div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>Pandas</span><span>ETL</span></div><a class="proj-link" href="https://github.com/SolyZak/acme-security-data-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">04</div><h3>MNIST Neural Network From Scratch</h3><p>Feed-forward neural network built entirely from scratch using NumPy — 90%+ accuracy, no deep-learning frameworks.</p><div class="ts"><span>Python</span><span>NumPy</span><span>Neural Networks</span><span>Matplotlib</span></div><a class="proj-link" href="https://github.com/SolyZak/Number-Classification" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">05</div><h3>Conversion Prediction Model</h3><p>ML classification model predicting customer conversions from engagement data.</p><div class="ts"><span>Python</span><span>Pandas</span><span>scikit-learn</span><span>Data Science</span></div><a class="proj-link" href="https://github.com/SolyZak/acme-security-data-science" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">06</div><h3>Automated Greenhouse System</h3><p>Arduino-based precision-agriculture system — 88% higher harvest rate and 50% yield improvement vs. manual control.</p><div class="ts"><span>Arduino</span><span>C++</span><span>IoT</span><span>Sensors</span><span>Automation</span></div></div>
+      <div class="proj"><div class="no">07</div><h3>Patient Management System</h3><p>Full-stack desktop app for pulmonary &amp; critical-care patient records, with JWT auth and one-click backup/restore.</p><div class="ts"><span>Python</span><span>FastAPI</span><span>React</span><span>SQLite</span><span>JWT</span></div><a class="proj-link" href="https://github.com/SolyZak/ClinicApp" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <div class="proj"><div class="no">08</div><h3>Project Time Tracker</h3><p>Full-stack web app for logging and managing work hours across projects, with role-based access.</p><div class="ts"><span>React</span><span>TypeScript</span><span>Flask</span><span>Vite</span><span>Bootstrap</span></div><a class="proj-link" href="https://github.com/SolyZak/IndividualProject" target="_blank" rel="noopener">View on GitHub ↗</a></div>
     </div>
   </div>
 </section>
@@ -257,8 +279,9 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
     <a class="btn solid" href="mailto:solimanshawkat23@gmail.com">Start a conversation</a>
   </div>
 </section>
+</main>
 
-<footer><div class="bigname thin">Soly.</div>
+<footer><div class="bigname thin" aria-hidden="true">Soly.</div>
   <div class="wrap"><div class="foot"><span class="mono">© 2026 Soliman Shawkat</span><span>Built with Three.js + WebGL</span><span><a href="https://github.com/SolyZak" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/soliman-zakaria-873515226/" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:solimanshawkat23@gmail.com">Email</a></span></div></div>
 </footer>
 <script type="importmap">
@@ -278,20 +301,28 @@ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const c
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);
-// On phones/small tablets we skip the heavy 3D scene entirely: no 48MB of model downloads, no WebGL,
-// no objects overlapping text — just a clean, fast, text-first layout (see the max-width:900px CSS).
+// Skip the heavy 3D on phones, when the user prefers reduced motion, or when WebGL is unavailable —
+// serving a clean, static, text-first layout instead (see the max-width:900px and reduced-motion CSS).
 const IS_MOBILE = innerWidth <= 900;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function webglAvailable(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
+const STATIC = IS_MOBILE || REDUCE || !webglAvailable();
 
 const stageCanvas=document.getElementById('stage');
-const renderer=new THREE.WebGLRenderer({canvas:stageCanvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene();
-const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 scene.add(new THREE.AmbientLight(0xffffff,0.85));
 const key=new THREE.DirectionalLight(0xffffff,2.0); key.position.set(4,7,6); scene.add(key);
 const fill=new THREE.DirectionalLight(0xdce6ff,0.7); fill.position.set(-5,2,3); scene.add(fill);
 const cam=new THREE.PerspectiveCamera(38,1,0.1,100); cam.position.set(0,0.3,6);
+let renderer=null;
+if(!STATIC){
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:stageCanvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+    const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+  }catch(e){ renderer=null; }
+}
 
 function centerScale(model,target){
   // Scale FIRST, then recompute the bbox and re-center. Centering before scaling only works when the
@@ -308,7 +339,7 @@ function setOp(ids,o){ids.forEach(id=>{const el=document.getElementById(id);if(e
 /* ---- keyboard: hero shot -> centers & disassembles in #anatomy ---- */
 const kb={ready:false,pivot:null,mats:[],mixer:null,dur:1};
 const heroX=1.85, heroY=0.0, heroRotY=-0.42, heroScale=3.7;
-if(!IS_MOBILE) loader.load('./nzxt_minitkl_-_mechanical_keyboard.glb',g=>{
+if(renderer) loader.load('./nzxt_minitkl_-_mechanical_keyboard.glb',g=>{
   const m=g.scene; centerScale(m,heroScale); const pv=new THREE.Group(); pv.add(m); scene.add(pv);
   m.traverse(o=>{if(o.isMesh){o.material.transparent=true;kb.mats.push(o.material);}});
   if(g.animations&&g.animations.length){kb.mixer=new THREE.AnimationMixer(m);kb.mixer.clipAction(g.animations[0]).play();kb.dur=g.animations[0].duration||1;}
@@ -366,11 +397,11 @@ function addStation(o){
   stations.push(st);
 }
 // PIPELINES & INFRA: data-center server rack, framed fully in view on the right, slow turn to show all sides
-if(!IS_MOBILE) addStation({el:'d1',url:'./data_center_server_rack.glb',target:3.2,baseX:1.5,baseY:-0.1,rot:[0.05,-0.5,0],zNear:0.15,fixed:true,spin:0.003});
+if(renderer) addStation({el:'d1',url:'./data_center_server_rack.glb',target:3.2,baseX:1.5,baseY:-0.1,rot:[0.05,-0.5,0],zNear:0.15,fixed:true,spin:0.003});
 // MODELS & ML: neural net — material force-replaced with bright emissive blue + double-sided so it cannot render invisible.
 // Now on the SAME reliable "fixed" path as the infra rack: full opacity, visible whenever the section is on screen
 // (the old scroll-driven fade made it appear only in a narrow band, so the section read as empty).
-if(!IS_MOBILE) addStation({el:'d2',url:'./artificial_neural_network_ann.glb',target:4.2,baseX:1.5,baseY:0.0,rot:[0.16,1.2,0],zNear:0.1,fixed:true,spin:0.004,replaceMat:{c:0x2f6df0,e:0x2f6df0,ei:0.55}});
+if(renderer) addStation({el:'d2',url:'./artificial_neural_network_ann.glb',target:4.2,baseX:1.5,baseY:0.0,rot:[0.16,1.2,0],zNear:0.1,fixed:true,spin:0.004,replaceMat:{c:0x2f6df0,e:0x2f6df0,ei:0.55}});
 function updateStations(){
   for(const st of stations){
     if(!st.ready) continue;
@@ -409,7 +440,7 @@ let handLastT=0;
 let waveT0 = 1.3;                 // wave fires ~1.3s after load/reload ONLY (no re-wave)
 const introDur = 3.8;            // wave envelope duration
 const HAND_OPEN_TIME = 0;        // clip time where the hand is OPEN — held during the wave
-if(!IS_MOBILE) loader.load('./robotic_arm_rigged.glb',g=>{
+if(renderer) loader.load('./robotic_arm_rigged.glb',g=>{
   try{
     const m=g.scene; m.updateMatrixWorld(true);
     // Center bbox on X/Z (so the hand sits on the pivot's vertical axis) but keep native Y so we can frame it.
@@ -457,9 +488,9 @@ function updateHand(){
   hand.pivot.rotation.set(0,0,0);
   hand.pivot.position.set(HAND.ax,HAND.ay+Math.sin(t*1.1)*0.05,HAND.az);
 }
-function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
 resize(); addEventListener('resize',resize);
-function tick(){updateKeyboard();updateStations();updateHand();renderer.render(scene,cam);requestAnimationFrame(tick);} if(!IS_MOBILE) tick();
+function tick(){updateKeyboard();updateStations();updateHand();renderer.render(scene,cam);requestAnimationFrame(tick);} if(renderer) tick();
 
 /* ---- skills keyboard ---- */
 function buildSkills(canvas){
@@ -478,7 +509,7 @@ function buildSkills(canvas){
   function fit(){const w=canvas.clientWidth||1,h=canvas.clientHeight||1;if(canvas.width!==Math.floor(w*devicePixelRatio)||canvas.height!==Math.floor(h*devicePixelRatio)){r2.setSize(w,h,false);c2.aspect=w/h;c2.updateProjectionMatrix();}}
   function loop(){fit();const t=clock.getElapsedTime();board.position.y=Math.sin(t*1.1)*0.28;ray.setFromCamera(ptr,c2);const hit=ray.intersectObjects(keys.map(k=>k.cap),false);active=hit.length?keys.map(k=>k.cap).indexOf(hit[0].object):-1;keys.forEach((k,i)=>{const wave=Math.sin(t*1.6+k.phase)*0.06;const press=(i===active)?-0.16:0;k.g.position.y+=((wave+press)-k.g.position.y)*0.2;k.cap.material.emissive.setHex(i===active?0x1e40af:0x000000);});tip.style.opacity=active>=0?1:0;if(active>=0)tip.textContent=skills[active].n;r2.render(sc,c2);requestAnimationFrame(loop);} loop();
 }
-if(!IS_MOBILE) buildSkills(document.getElementById('stackCanvas'));
+if(!STATIC) buildSkills(document.getElementById('stackCanvas'));
 
 /* software-dev window stack: shuffle the front card every few seconds */
 const stackEl=document.getElementById('winstack');
@@ -492,14 +523,15 @@ if(stackEl){
   setInterval(()=>{ order.unshift(order.pop()); apply(); }, 2600);
 }
 
-/* reveals */
+/* reveals — with reduced motion, show everything immediately (no scroll-triggered fade-in) */
 gsap.registerPlugin(ScrollTrigger);
-gsap.utils.toArray('[data-r]').forEach(el=>{gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});});
+if(REDUCE){ gsap.set('[data-r]',{opacity:1,y:0}); }
+else { gsap.utils.toArray('[data-r]').forEach(el=>{gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});}); }
 
 /* projects: horizontal gallery driven by vertical scroll (desktop). Mobile uses native swipe. */
 (function(){
   const track=document.querySelector('#projects .projects');
-  if(!track || innerWidth<=900) return;
+  if(!track || innerWidth<=900 || REDUCE) return;
   const dist=()=>Math.max(0, track.scrollWidth - innerWidth);
   if(dist()<40) return;                    // nothing to slide if the cards already fit
   gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{
