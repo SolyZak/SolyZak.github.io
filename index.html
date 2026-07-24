@@ -116,8 +116,9 @@ nav .links a:hover{color:var(--ink)}
 /* projects — horizontal scroll gallery (cards slide across as you scroll) */
 .projects-viewport{overflow:hidden}
 .projects{display:flex;gap:24px;padding:0 7vw;width:max-content;will-change:transform}
-.proj{flex:0 0 clamp(300px,30vw,400px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;transition:box-shadow .3s,transform .3s;min-height:250px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(10,30,60,.05)}
+.proj{flex:0 0 clamp(300px,30vw,400px);background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .3s,transform .3s;min-height:250px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(10,30,60,.05)}
 .proj:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(10,30,60,.12)}
+.proj-body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
 .proj .no{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px}
 .proj h3{font-size:21px;margin:12px 0 8px;font-weight:500}
 .proj p{color:var(--mut);font-size:14.5px;line-height:1.55;flex:1;font-weight:300}
@@ -125,6 +126,30 @@ nav .links a:hover{color:var(--ink)}
 .proj .ts span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);border:1px solid var(--line);padding:4px 9px;border-radius:30px}
 .proj-link{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
 .proj-link:hover{text-decoration:underline}
+/* ---- case-study media (aspect-ratio box reserves space => zero layout shift) ---- */
+.card-media{position:relative;aspect-ratio:16/10;background:var(--panel);overflow:hidden;flex-shrink:0}
+.card-media>img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.card-media--contain{background:#0e1626}
+.card-media--contain>img{object-fit:contain}
+.proj .flag{position:absolute;top:12px;left:12px;z-index:2;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(15,20,25,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:5px 10px;border-radius:20px}
+/* placeholder slot for cards awaiting a real image */
+.card-media.is-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--mut);background:repeating-linear-gradient(135deg,#eef3f9,#eef3f9 13px,#e6edf6 13px,#e6edf6 26px)}
+.card-media.is-placeholder svg{width:30px;height:30px;opacity:.5}
+.card-media.is-placeholder span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+/* private-venture cover: intentional, not a photo */
+.card-media.is-private{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:#c9d8f2;background:radial-gradient(120% 120% at 50% 0%,#182741,#0c1220)}
+.card-media.is-private svg{width:28px;height:28px;opacity:.85}
+.card-media.is-private span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8fb0e6}
+/* featured (wider) card + click-to-swap gallery */
+.proj.featured{flex:0 0 clamp(320px,56vw,660px)}
+.card-thumbs{display:flex;gap:8px;padding:14px 26px 0}
+.card-thumbs button{flex:1;aspect-ratio:16/10;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55;transition:opacity .2s}
+.card-thumbs button:hover{opacity:.85}
+.card-thumbs button[aria-current="true"]{opacity:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card-thumbs img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+/* badge that stands in for the repo link on the private card */
+.proj-badge{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.03em;color:var(--accent);background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.28);padding:7px 14px;border-radius:30px}
+.proj-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 /* contact + footer */
 .contact{text-align:center;min-height:80vh;flex-direction:column;justify-content:center}
 .contact h2{font-weight:200;font-size:clamp(40px,7vw,104px);letter-spacing:-.03em;line-height:.98}
@@ -148,7 +173,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   /* Projects carousel: horizontal touch swipe. touch-action:pan-x lets vertical gestures pass
      straight through to page scroll (no scroll trap); overscroll-behavior stops back-swipe hijack. */
   .projects-viewport{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
-  .projects{padding:0 20px}.proj{flex-basis:80vw;scroll-snap-align:center}
+  .projects{padding:0 20px}.proj{flex-basis:80vw;scroll-snap-align:center}.proj.featured{flex-basis:86vw}
   nav .links{display:none}.termhold{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:30px}
   .copy{max-width:100%}#capL,#capR,#specPanel{display:none}
   .btn{padding:12px 22px}        /* larger tap target on touch */
@@ -161,7 +186,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   #hero .wrap,.disc .wrap{padding-left:22px;padding-right:22px}
   .block{padding:84px 0}.head{margin-bottom:34px}
   .contact{min-height:auto;padding:70px 0}
-  .proj{flex-basis:85vw;padding:24px}.projects{padding:0 16px}
+  .proj{flex-basis:85vw}.proj-body{padding:22px 22px 24px}.proj.featured{flex-basis:90vw}.projects{padding:0 16px}
   .band .txt{padding-bottom:12vh}
   .foot{justify-content:center;text-align:center}
 }
@@ -274,14 +299,66 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   <div class="wrap"><div class="head reveal" data-r><div class="eyebrow">// selected work</div><h2 class="thin">Projects.</h2><p>Selected work across data, ML and full-stack. Scroll to move through them.</p></div></div>
   <div class="projects-viewport">
     <div class="projects">
-      <div class="proj"><div class="no">01</div><h3>EGX Quant — Long-Short Equity Strategy</h3><p>Systematic long-short trading strategy for Egyptian Exchange equities with statistically significant backtest results.</p><div class="ts"><span>Python</span><span>pandas</span><span>NumPy</span><span>Quantitative Finance</span></div><a class="proj-link" href="https://github.com/SolyZak/egx-quant" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">02</div><h3>Egypt Market News Scraper</h3><p>Tests the scrapability and reliability of 16 Egyptian &amp; international news and market sources, feeding a downstream Egypt market-analysis pipeline.</p><div class="ts"><span>Python</span><span>requests</span><span>BeautifulSoup</span></div><a class="proj-link" href="https://github.com/SolyZak/egypt-market-news-scraper" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">03</div><h3>Regional Data Pipeline</h3><p>ETL pipeline with staging, star schema, and incremental loading for analytics.</p><div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>Pandas</span><span>ETL</span></div><a class="proj-link" href="https://github.com/SolyZak/acme-security-data-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">04</div><h3>MNIST Neural Network From Scratch</h3><p>Feed-forward neural network built entirely from scratch using NumPy — 90%+ accuracy, no deep-learning frameworks.</p><div class="ts"><span>Python</span><span>NumPy</span><span>Neural Networks</span><span>Matplotlib</span></div><a class="proj-link" href="https://github.com/SolyZak/Number-Classification" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">05</div><h3>Conversion Prediction Model</h3><p>ML classification model predicting customer conversions from engagement data.</p><div class="ts"><span>Python</span><span>Pandas</span><span>scikit-learn</span><span>Data Science</span></div><a class="proj-link" href="https://github.com/SolyZak/acme-security-data-science" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">06</div><h3>Automated Greenhouse System</h3><p>Arduino-based precision-agriculture system — 88% higher harvest rate and 50% yield improvement vs. manual control.</p><div class="ts"><span>Arduino</span><span>C++</span><span>IoT</span><span>Sensors</span><span>Automation</span></div></div>
-      <div class="proj"><div class="no">07</div><h3>Patient Management System</h3><p>Full-stack desktop app for pulmonary &amp; critical-care patient records, with JWT auth and one-click backup/restore.</p><div class="ts"><span>Python</span><span>FastAPI</span><span>React</span><span>SQLite</span><span>JWT</span></div><a class="proj-link" href="https://github.com/SolyZak/ClinicApp" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      <div class="proj"><div class="no">08</div><h3>Project Time Tracker</h3><p>Full-stack web app for logging and managing work hours across projects, with role-based access.</p><div class="ts"><span>React</span><span>TypeScript</span><span>Flask</span><span>Vite</span><span>Bootstrap</span></div><a class="proj-link" href="https://github.com/SolyZak/IndividualProject" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <article class="proj featured">
+        <div class="card-media"><span class="flag">Featured</span><img data-src="assets/projects/patient-management-record.jpg" width="1200" height="833" loading="lazy" decoding="async" alt="ClinicApp patient record screen showing vitals, a highlighted allergy alert, and visit notes"></div>
+        <div class="card-thumbs" role="group" aria-label="More Patient Management screenshots">
+          <button type="button" aria-current="true" data-full="assets/projects/patient-management-record.jpg"><img data-src="assets/projects/patient-management-record-thumb.jpg" loading="lazy" alt="Patient record with vitals and allergy alert"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/patient-management-dashboard.jpg"><img data-src="assets/projects/patient-management-dashboard-thumb.jpg" loading="lazy" alt="Patient list dashboard"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/patient-management-login.jpg"><img data-src="assets/projects/patient-management-login-thumb.jpg" loading="lazy" alt="Branded login screen"></button>
+        </div>
+        <div class="proj-body"><div class="no">01</div><h3>Patient Management System</h3>
+          <p>Full-stack clinical records app for a pulmonary &amp; critical-care practice — visit documentation (vitals, diagnoses, medications), allergy alerts, JWT-authenticated sessions, and one-click SQLite backup&nbsp;/&nbsp;restore with CSV export.</p>
+          <div class="ts"><span>FastAPI</span><span>React</span><span>JWT auth</span><span>SQLite</span><span>Backup / restore</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/ClinicApp" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+      <article class="proj">
+        <div class="card-media is-private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Private venture</span></div>
+        <div class="proj-body"><div class="no">02</div><h3>Systematic Trading Venture</h3>
+          <p>Co-founding an early-stage startup building systematic, data-driven trading strategies. I lead the data and modelling side — research pipeline, backtesting framework, and the infrastructure that turns market data into tested signals. Private venture; details available on request under NDA.</p>
+          <div class="ts"><span>Python</span><span>pandas</span><span>NumPy</span><span>Quantitative Research</span><span>Backtesting</span></div>
+          <span class="proj-badge"><span class="dot"></span>Private venture · in development</span></div>
+      </article>
+      <article class="proj">
+        <div class="card-media card-media--contain"><img data-src="assets/projects/regional-data-pipeline.jpg" width="1200" height="871" loading="lazy" decoding="async" alt="Architecture diagram: incremental ETL from a CRM source into a staging layer, transformed into a star-schema warehouse with SCD2 dimensions and validation gates"></div>
+        <div class="proj-body"><div class="no">03</div><h3>Regional Data Pipeline</h3>
+          <p>Incremental ETL from a CRM source → staging → a star-schema warehouse with SCD2 slowly-changing dimensions, plus validation gates (row counts, null-key checks) feeding BI dashboards.</p>
+          <div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>ETL</span><span>Star schema</span><span>SCD2</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/acme-security-data-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+      <article class="proj">
+        <div class="card-media is-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Preview coming</span></div>
+        <div class="proj-body"><div class="no">04</div><h3>MNIST Neural Network From Scratch</h3>
+          <p>Feed-forward neural network built entirely from scratch using NumPy — 90%+ accuracy on handwritten digits, no deep-learning frameworks.</p>
+          <div class="ts"><span>Python</span><span>NumPy</span><span>Neural Networks</span><span>Matplotlib</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/Number-Classification" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+      <article class="proj">
+        <div class="card-media is-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Preview coming</span></div>
+        <div class="proj-body"><div class="no">05</div><h3>Conversion Prediction Model</h3>
+          <p>ML classification model predicting customer conversions from engagement data — EDA, feature engineering, and model evaluation in a clean, reproducible workflow.</p>
+          <div class="ts"><span>Python</span><span>Pandas</span><span>scikit-learn</span><span>Data Science</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/acme-security-data-science" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+      <article class="proj">
+        <div class="card-media is-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Preview coming</span></div>
+        <div class="proj-body"><div class="no">06</div><h3>Egypt Market News Scraper</h3>
+          <p>Tests the scrapability and reliability of 16 Egyptian &amp; international news and market sources, feeding a downstream Egypt market-analysis pipeline.</p>
+          <div class="ts"><span>Python</span><span>requests</span><span>BeautifulSoup</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/egypt-market-news-scraper" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+      <article class="proj">
+        <div class="card-media is-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Preview coming</span></div>
+        <div class="proj-body"><div class="no">07</div><h3>Automated Greenhouse System</h3>
+          <p>Arduino-based precision-agriculture system — 88% higher harvest rate and 50% yield improvement vs. manual control.</p>
+          <div class="ts"><span>Arduino</span><span>C++</span><span>IoT</span><span>Sensors</span><span>Automation</span></div></div>
+      </article>
+      <article class="proj">
+        <div class="card-media is-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Preview coming</span></div>
+        <div class="proj-body"><div class="no">08</div><h3>Project Time Tracker</h3>
+          <p>Full-stack web app for logging and managing work hours across projects, with role-based access.</p>
+          <div class="ts"><span>React</span><span>TypeScript</span><span>Flask</span><span>Vite</span><span>Bootstrap</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/IndividualProject" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
     </div>
   </div>
 </section>
@@ -589,6 +666,27 @@ else { gsap.utils.toArray('[data-r]').forEach(el=>{gsap.to(el,{opacity:1,y:0,dur
     trigger:'#projects',start:'top top',end:()=>'+='+dist(),
     pin:true,scrub:1,anticipatePin:1,invalidateOnRefresh:true}});
 })();
+
+/* lazy-load project images only as the section nears the viewport — keeps them off the initial page load */
+(function(){
+  const imgs=document.querySelectorAll('#projects img[data-src]');
+  const load=i=>{ if(i.dataset.src){ i.src=i.dataset.src; i.removeAttribute('data-src'); } };
+  if(!('IntersectionObserver' in window)){ imgs.forEach(load); return; }
+  const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{ if(e.isIntersecting){ load(e.target); obs.unobserve(e.target); } }),{rootMargin:'400px 0px'});
+  imgs.forEach(i=>io.observe(i));
+})();
+
+/* featured case-study card: click a thumbnail to swap the main image (works on touch & mouse, no motion) */
+document.querySelectorAll('.card-thumbs').forEach(strip=>{
+  const main=strip.closest('.proj').querySelector('.card-media > img');
+  if(!main) return;
+  strip.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+    const img=btn.querySelector('img');
+    if(btn.dataset.full) main.src=btn.dataset.full;   // load the full-size image on demand
+    if(img) main.alt=img.alt;
+    strip.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current', b===btn ? 'true' : 'false'));
+  }));
+});
 </script>
 </body>
 </html>
