@@ -667,13 +667,16 @@ else { gsap.utils.toArray('[data-r]').forEach(el=>{gsap.to(el,{opacity:1,y:0,dur
     pin:true,scrub:1,anticipatePin:1,invalidateOnRefresh:true}});
 })();
 
-/* lazy-load project images only as the section nears the viewport — keeps them off the initial page load */
+/* lazy-load project images only as the section nears the viewport — keeps them off the initial page load.
+   After each image loads (and after fonts settle) we refresh ScrollTrigger, so the pinned carousel's width
+   is always measured from the FINAL, full-size cards and the horizontal scroll always reaches the last card. */
 (function(){
   const imgs=document.querySelectorAll('#projects img[data-src]');
-  const load=i=>{ if(i.dataset.src){ i.src=i.dataset.src; i.removeAttribute('data-src'); } };
-  if(!('IntersectionObserver' in window)){ imgs.forEach(load); return; }
-  const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{ if(e.isIntersecting){ load(e.target); obs.unobserve(e.target); } }),{rootMargin:'400px 0px'});
-  imgs.forEach(i=>io.observe(i));
+  let rt; const refresh=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(window.ScrollTrigger) ScrollTrigger.refresh(); },120); };
+  const load=i=>{ if(!i.dataset.src) return; i.addEventListener('load',refresh,{once:true}); i.src=i.dataset.src; i.removeAttribute('data-src'); };
+  if(!('IntersectionObserver' in window)){ imgs.forEach(load); }
+  else { const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{ if(e.isIntersecting){ load(e.target); obs.unobserve(e.target); } }),{rootMargin:'500px 0px'}); imgs.forEach(i=>io.observe(i)); }
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(refresh);
 })();
 
 /* featured case-study card: click a thumbnail to swap the main image (works on touch & mouse, no motion) */
