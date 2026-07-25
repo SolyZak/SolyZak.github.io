@@ -101,7 +101,11 @@ nav .links a:hover{color:var(--ink)}
 .wbody{padding:16px 18px;font-size:12.5px;line-height:1.8;color:#cfe1ff}
 .wbody .k{color:#c792ff}.wbody .s{color:#9ef0a6}.wbody .c{color:#5b6b86}.wbody .f{color:#6cc8ff}
 /* skills keyboard */
-.block{padding:130px 0;position:relative}
+.block{padding:112px 0;position:relative}
+/* desktop only: the 3D keyboard already fills .kbwrap with breathing room, so pull Projects up
+   and close the flagged empty gap. On ≤900 the keyboard is hidden (chips show), so keep the
+   normal block rhythm there. */
+@media(min-width:901px){ #stack{padding-bottom:48px} }
 .head{margin-bottom:46px}
 .head h2{font-weight:200;font-size:clamp(32px,4.6vw,60px);letter-spacing:-.02em;margin-top:10px}
 .head p{color:var(--mut);max-width:520px;margin-top:14px;line-height:1.6;font-weight:300}
