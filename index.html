@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>document.documentElement.classList.add('js')</script>
 <style>
 :root{--ink:#0f1419;--mut:#556070;--soft:#f4f7fb;--line:rgba(8,20,40,.10);--accent:#2563eb;--panel:#eef3f9}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -113,8 +114,9 @@ nav .links a:hover{color:var(--ink)}
 .stack-chips span{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);border:1px solid var(--line);padding:9px 15px;border-radius:30px;background:#fff;box-shadow:0 4px 14px rgba(10,30,60,.05)}
 #kbTip{position:fixed;z-index:5;transform:translate(-50%,-130%);font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff;background:#2563eb;padding:6px 12px;border-radius:7px;opacity:0;transition:.15s;pointer-events:none}
 .stackline{margin-top:16px;text-align:center;color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:13px}
-/* projects — horizontal scroll gallery (cards slide across as you scroll) */
-.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+/* projects — responsive grid: 2 cols desktop / 1 col mobile; featured spans full width.
+   overflow-x:clip contains the side-sliding reveals so they never make a horizontal scrollbar. */
+.projects-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;overflow-x:clip;overflow-clip-margin:24px}
 .proj{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .3s,transform .3s;min-height:250px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(10,30,60,.05)}
 .proj:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(10,30,60,.12)}
 .proj-body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
@@ -149,6 +151,27 @@ nav .links a:hover{color:var(--ink)}
 /* badge that stands in for the repo link on the private card */
 .proj-badge{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.03em;color:var(--accent);background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.28);padding:7px 14px;border-radius:30px}
 .proj-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+/* ---- scroll-reveal: choreographed directional entrances. Hidden state ONLY applies with the js class,
+   so if JS never runs the cards stay fully visible. Uniform physics; only opacity + transform animate. ---- */
+html.js .proj{opacity:0;will-change:opacity,transform;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*100ms)}
+html.js .proj:nth-child(even){--i:0;transform:translateX(-40px)}   /* left column: slide in from the left */
+html.js .proj:nth-child(odd){--i:1;transform:translateX(40px)}     /* right column: slide in from the right */
+html.js .proj:first-child{--i:0;transform:scale(.96)}              /* featured (also odd): overrides to scale-in — the still anchor */
+html.js .proj.is-revealed{opacity:1;transform:none}                /* all rules are (0,3,1); this is last => wins on reveal */
+/* inside the featured card: image → thumbs → number → title → text → tags → link settle up, a beat apart */
+html.js .proj.featured .card-media,
+html.js .proj.featured .card-thumbs,
+html.js .proj.featured .proj-body>*{transform:translateY(14px);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+html.js .proj.featured.is-revealed .card-media,
+html.js .proj.featured.is-revealed .card-thumbs,
+html.js .proj.featured.is-revealed .proj-body>*{transform:none}
+html.js .proj.featured.is-revealed .card-media{transition-delay:.10s}
+html.js .proj.featured.is-revealed .card-thumbs{transition-delay:.20s}
+html.js .proj.featured.is-revealed .proj-body>*:nth-child(1){transition-delay:.28s}
+html.js .proj.featured.is-revealed .proj-body>*:nth-child(2){transition-delay:.34s}
+html.js .proj.featured.is-revealed .proj-body>*:nth-child(3){transition-delay:.40s}
+html.js .proj.featured.is-revealed .proj-body>*:nth-child(4){transition-delay:.46s}
+html.js .proj.featured.is-revealed .proj-body>*:nth-child(5){transition-delay:.52s}
 /* contact + footer */
 .contact{text-align:center;min-height:80vh;flex-direction:column;justify-content:center}
 .contact h2{font-weight:200;font-size:clamp(40px,7vw,104px);letter-spacing:-.03em;line-height:.98}
@@ -169,14 +192,19 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   /* phones/small tablets: drop the heavy 3D layer and the sections that only exist to host it */
   #stage{display:none}#anatomy{display:none}.winstack{display:none}
   .kbwrap{display:none}.stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .projects-grid{grid-template-columns:repeat(2,1fr)}   /* tablet: 2 columns (featured spans both) */
   nav .links{display:none}.termhold{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:30px}
   .copy{max-width:100%}#capL,#capR,#specPanel{display:none}
   .btn{padding:12px 22px}        /* larger tap target on touch */
   .scene{min-height:auto;padding:110px 0}#hero{padding-top:90px}
 }
 /* mobile: Projects becomes a single column */
-@media(max-width:600px){ .projects-grid{grid-template-columns:1fr} .proj.featured{grid-column:auto} }
+@media(max-width:600px){
+  .projects-grid{grid-template-columns:1fr}
+  .proj.featured{grid-column:auto}
+  /* single column: every card rises up (no horizontal slide => no overflow) */
+  html.js .proj:first-child, html.js .proj:nth-child(even), html.js .proj:nth-child(odd){--i:0;transform:translateY(32px)}
+  html.js .proj.is-revealed{transform:none}
+}
 /* small phones (≤480px): tighten padding, keep everything readable & tappable */
 @media(max-width:480px){
   .wrap{padding:0 22px}
@@ -193,6 +221,9 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   html{scroll-behavior:auto}
   .reveal{opacity:1 !important;transform:none !important}
+  /* project cards: no reveal motion — everything visible instantly */
+  html.js .proj,
+  html.js .proj.featured .card-media,html.js .proj.featured .card-thumbs,html.js .proj.featured .proj-body>*{opacity:1 !important;transform:none !important;transition:none !important}
   #stage,#anatomy,.winstack,.kbwrap,.hint{display:none !important}
   .stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
   .scene{min-height:auto;padding:96px 0}#hero{padding-top:124px}
@@ -296,11 +327,11 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
     <div class="head reveal" data-r><div class="eyebrow">// selected work</div><h2 class="thin">Projects.</h2><p>Selected work across data, ML and full-stack — from quant research to clinical software.</p></div>
     <div class="projects-grid">
       <article class="proj featured">
-        <div class="card-media"><span class="flag">Featured</span><img data-src="assets/projects/patient-management-record.jpg" width="1200" height="833" loading="lazy" decoding="async" alt="ClinicApp patient record screen showing vitals, a highlighted allergy alert, and visit notes"></div>
+        <div class="card-media"><span class="flag">Featured</span><img src="assets/projects/patient-management-record.jpg" width="1200" height="833" loading="eager" fetchpriority="high" decoding="async" alt="ClinicApp patient record screen showing vitals, a highlighted allergy alert, and visit notes"></div>
         <div class="card-thumbs" role="group" aria-label="More Patient Management screenshots">
-          <button type="button" aria-current="true" data-full="assets/projects/patient-management-record.jpg"><img data-src="assets/projects/patient-management-record-thumb.jpg" loading="lazy" alt="Patient record with vitals and allergy alert"></button>
-          <button type="button" aria-current="false" data-full="assets/projects/patient-management-dashboard.jpg"><img data-src="assets/projects/patient-management-dashboard-thumb.jpg" loading="lazy" alt="Patient list dashboard"></button>
-          <button type="button" aria-current="false" data-full="assets/projects/patient-management-login.jpg"><img data-src="assets/projects/patient-management-login-thumb.jpg" loading="lazy" alt="Branded login screen"></button>
+          <button type="button" aria-current="true" data-full="assets/projects/patient-management-record.jpg"><img src="assets/projects/patient-management-record-thumb.jpg" loading="lazy" decoding="async" alt="Patient record with vitals and allergy alert"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/patient-management-dashboard.jpg"><img src="assets/projects/patient-management-dashboard-thumb.jpg" loading="lazy" decoding="async" alt="Patient list dashboard"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/patient-management-login.jpg"><img src="assets/projects/patient-management-login-thumb.jpg" loading="lazy" decoding="async" alt="Branded login screen"></button>
         </div>
         <div class="proj-body"><div class="no">01</div><h3>Patient Management System</h3>
           <p>Full-stack clinical records app for a pulmonary &amp; critical-care practice — visit documentation (vitals, diagnoses, medications), allergy alerts, JWT-authenticated sessions, and one-click SQLite backup&nbsp;/&nbsp;restore with CSV export.</p>
@@ -315,7 +346,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
           <span class="proj-badge"><span class="dot"></span>Private venture · in development</span></div>
       </article>
       <article class="proj">
-        <div class="card-media card-media--contain"><img data-src="assets/projects/regional-data-pipeline.jpg" width="1200" height="871" loading="lazy" decoding="async" alt="Architecture diagram: incremental ETL from a CRM source into a staging layer, transformed into a star-schema warehouse with SCD2 dimensions and validation gates"></div>
+        <div class="card-media card-media--contain"><img src="assets/projects/regional-data-pipeline.jpg" width="1200" height="871" loading="lazy" decoding="async" alt="Architecture diagram: incremental ETL from a CRM source into a staging layer, transformed into a star-schema warehouse with SCD2 dimensions and validation gates"></div>
         <div class="proj-body"><div class="no">03</div><h3>Regional Data Pipeline</h3>
           <p>Incremental ETL from a CRM source → staging → a star-schema warehouse with SCD2 slowly-changing dimensions, plus validation gates (row counts, null-key checks) feeding BI dashboards.</p>
           <div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>ETL</span><span>Star schema</span><span>SCD2</span></div>
@@ -652,14 +683,21 @@ gsap.registerPlugin(ScrollTrigger);
 if(REDUCE){ gsap.set('[data-r]',{opacity:1,y:0}); }
 else { gsap.utils.toArray('[data-r]').forEach(el=>{gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});}); }
 
-/* Projects is a plain CSS grid now — no scroll-jacking, pinning, or width measurement.
-   Just lazy-load the real project images as they near the viewport. */
+/* Projects: choreographed scroll-reveal. Each card eases into place ONCE, forward-only, at ~18%
+   visibility. Directions & stagger live in CSS (nth-child + --i). Reduced-motion, no IntersectionObserver,
+   or any error => reveal everything immediately, so cards are never left blank. */
 (function(){
-  const imgs=document.querySelectorAll('#projects img[data-src]');
-  const load=i=>{ if(i.dataset.src){ i.src=i.dataset.src; i.removeAttribute('data-src'); } };
-  if(!('IntersectionObserver' in window)){ imgs.forEach(load); return; }
-  const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{ if(e.isIntersecting){ load(e.target); obs.unobserve(e.target); } }),{rootMargin:'500px 0px'});
-  imgs.forEach(i=>io.observe(i));
+  const cards=document.querySelectorAll('#projects .proj');
+  if(!cards.length) return;
+  const revealAll=()=>cards.forEach(c=>c.classList.add('is-revealed'));
+  if(REDUCE || !('IntersectionObserver' in window)){ revealAll(); return; }
+  try{
+    const io=new IntersectionObserver((es,obs)=>es.forEach(e=>{
+      if(e.isIntersecting){ const c=e.target; c.classList.add('is-revealed'); obs.unobserve(c);
+        setTimeout(()=>{ c.style.willChange='auto'; },1400); }   // drop will-change once settled
+    }),{threshold:0.18});
+    cards.forEach(c=>io.observe(c));
+  }catch(err){ revealAll(); }
 })();
 
 /* featured case-study card: click a thumbnail to swap the main image (works on touch & mouse, no motion) */
