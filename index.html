@@ -18,7 +18,13 @@
 :root{--ink:#0f1419;--mut:#556070;--soft:#f4f7fb;--line:rgba(8,20,40,.10);--accent:#2563eb;--panel:#eef3f9}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;color:var(--ink);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* overflow-x:hidden on <body> turns the body into a scroll container, which breaks native
+   fragment scrolling (body computes to `hidden auto`). `clip` suppresses the same sideways
+   overflow WITHOUT creating a scroll container, so the document stays the scroller.
+   `hidden` is kept first as the fallback for browsers without `clip`. */
+body{font-family:'Inter',sans-serif;color:var(--ink);background:#fff;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
+/* fixed header offset so section titles aren't hidden under the nav on hash/anchor arrival */
+#hero,#d1,#d2,#d3,#stack,#projects,#contact,#maincontent{scroll-margin-top:84px}
 .mono{font-family:'JetBrains Mono',monospace}
 a{color:inherit;text-decoration:none}
 #bg{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#dfe8f3 0%,#eef3f9 30%,#ffffff 70%)}
@@ -569,9 +575,10 @@ function addStation(o){
 // PIPELINES & INFRA: data-center server rack, framed fully in view on the right, slow turn to show all sides
 if(renderer) addStation({el:'d1',url:'./data_center_server_rack.glb',target:3.2,baseX:1.5,baseY:-0.1,rot:[0.05,-0.5,0],zNear:0.15,fixed:true,spin:0.003});
 // MODELS & ML: neural net — material force-replaced with bright emissive blue + double-sided so it cannot render invisible.
-// Now on the SAME reliable "fixed" path as the infra rack: full opacity, visible whenever the section is on screen
-// (the old scroll-driven fade made it appear only in a narrow band, so the section read as empty).
-if(renderer) addStation({el:'d2',url:'./artificial_neural_network_ann.glb',target:4.2,baseX:1.5,baseY:0.0,rot:[0.16,1.2,0],zNear:0.1,fixed:true,spin:0.004,replaceMat:{c:0x2f6df0,e:0x2f6df0,ei:0.55}});
+// On the SAME reliable "fixed" path as the infra rack: full opacity, visible whenever the section is on screen.
+// target was 4.2, which scaled this wide lattice so large that it sprawled off the right edge — it was rendering,
+// but almost none of it was in frame, so the section read as empty. 2.0 frames the whole net beside the copy.
+if(renderer) addStation({el:'d2',url:'./artificial_neural_network_ann.glb',target:2.0,baseX:1.5,baseY:0.05,rot:[0.2,0.9,0],zNear:0.1,fixed:true,spin:0.004,replaceMat:{c:0x2f6df0,e:0x2f6df0,ei:0.55}});
 function updateStations(){
   for(const st of stations){
     if(!st.ready) continue;
@@ -723,6 +730,81 @@ if(stackEl){
   apply();
   setInterval(()=>{ order.unshift(order.pop()); apply(); }, 2600);
 }
+
+/* ---- in-page navigation ----------------------------------------------------------------
+   The page previously relied entirely on native fragment scrolling (`html{scroll-behavior:smooth}`
+   with no JS). That is fragile: the hash updates but the document does not move whenever the
+   native smooth scroll is suppressed (body acting as a scroll container, reduced-motion, some
+   embedded/automated views). Anchors are handled explicitly here instead:
+     - scroll the real scrolling element, offset by the fixed nav
+     - animate with our own rAF easing, with a timer-backed guarantee of arrival
+     - update the hash WITHOUT the browser jumping (pushState, not location.hash)
+     - move focus to the target so keyboard/AT users continue from the section, not the top */
+(function(){
+  const navEl=document.querySelector('nav');
+  const navOffset=()=>(navEl?navEl.getBoundingClientRect().height:0)+12;
+  const scroller=document.scrollingElement||document.documentElement;
+  const maxScroll=()=>Math.max(0,scroller.scrollHeight-window.innerHeight);
+  const targetY=el=>Math.min(maxScroll(),Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-navOffset())));
+  const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  let animId=null,animTimer=null;
+
+  function jump(y){ if(animId){cancelAnimationFrame(animId);animId=null;} if(animTimer){clearTimeout(animTimer);animTimer=null;} window.scrollTo(0,y); }
+
+  function glide(y){
+    if(animId) cancelAnimationFrame(animId);
+    if(animTimer) clearTimeout(animTimer);
+    const from=window.scrollY, dist=y-from;
+    if(Math.abs(dist)<2){ window.scrollTo(0,y); return; }
+    const dur=Math.min(900,Math.max(360,Math.abs(dist)*0.35)), t0=performance.now();
+    // rAF drives the easing; the timer guarantees we still land if frames are throttled/paused
+    animTimer=setTimeout(()=>{ if(animId){cancelAnimationFrame(animId);animId=null;} window.scrollTo(0,y); },dur+160);
+    (function step(now){
+      const p=Math.min(1,(now-t0)/dur);
+      window.scrollTo(0,Math.round(from+dist*easeInOut(p)));
+      if(p<1){ animId=requestAnimationFrame(step); }
+      else { animId=null; if(animTimer){clearTimeout(animTimer);animTimer=null;} }
+    })(performance.now());
+  }
+
+  function focusTarget(el){
+    if(!el) return;
+    const focusable=/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||el.hasAttribute('tabindex');
+    if(!focusable) el.setAttribute('tabindex','-1');
+    el.focus({preventScroll:true});   // preventScroll: we own the scrolling
+  }
+
+  function goTo(el,hash,push){
+    const y=targetY(el);
+    (REDUCE?jump:glide)(y);
+    if(push && hash) history.pushState(null,'',hash);   // hash updates without the browser re-jumping
+    focusTarget(el);
+  }
+
+  document.addEventListener('click',e=>{
+    const a=e.target.closest && e.target.closest('a[href^="#"]');
+    if(!a) return;
+    const hash=a.getAttribute('href');
+    if(!hash||hash==='#') return;
+    if(a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return;
+    let el=null; try{ el=document.querySelector(hash); }catch(err){ return; }
+    if(!el) return;
+    e.preventDefault();
+    goTo(el,hash,true);
+  });
+
+  // Back/forward between sections, and a hash present on first load (offset for the fixed nav).
+  window.addEventListener('popstate',()=>{
+    if(!location.hash) return;
+    let el=null; try{ el=document.querySelector(location.hash); }catch(err){ return; }
+    if(el) goTo(el,null,false);
+  });
+  window.addEventListener('load',()=>{
+    if(!location.hash) return;
+    let el=null; try{ el=document.querySelector(location.hash); }catch(err){ return; }
+    if(el) setTimeout(()=>jump(targetY(el)),60);
+  });
+})();
 
 /* reveals — with reduced motion, show everything immediately (no scroll-triggered fade-in) */
 gsap.registerPlugin(ScrollTrigger);
