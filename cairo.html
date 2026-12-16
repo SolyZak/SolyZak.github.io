@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cairo Air Quality Pipeline — Soliman Zakaria</title>
+<meta name="description" content="A daily pipeline that loads Cairo's hourly air quality readings into a PostgreSQL star schema, orchestrated with Airflow, transformed with dbt and checked by 94 automated checks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230f1419'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Arial,sans-serif'%20font-size='20'%20font-weight='700'%20fill='white'%20text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1419;--mut:#556070;--soft:#f4f7fb;--line:rgba(8,20,40,.10);--accent:#2563eb;--panel:#eef3f9;
+  /* chart roles (validated pair: categorical slots 1 + 2) */
+  --run1:#257de0;--run2:#f47230;--grid:rgba(8,20,40,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:linear-gradient(180deg,#eef3f9 0,#fff 520px);-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit}
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,.7);border-bottom:1px solid var(--line)}
+nav .brand{font-weight:600;font-size:18px;text-decoration:none}
+nav .brand span{color:var(--accent)}
+.back{font-size:14px;color:var(--mut);text-decoration:none}
+.back:hover{color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 40px}
+header{padding:80px 0 36px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{font-weight:200;font-size:clamp(36px,5.4vw,64px);letter-spacing:-.03em;line-height:1.02;margin-top:14px}
+.lede{margin-top:20px;font-size:clamp(17px,1.6vw,20px);color:var(--mut);font-weight:300;max-width:660px}
+.tags{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:3px}
+.tags span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#3a4552;padding:5px 11px;border-radius:7px;
+  background:linear-gradient(180deg,#ffffff 0%,#eef2f8 100%);border:1px solid rgba(8,20,40,.13);
+  box-shadow:0 3px 0 #cfd8e5,0 4px 8px rgba(10,30,60,.10),inset 0 1px 0 #fff;
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tags span:active{transform:translateY(3px);box-shadow:0 0 0 #cfd8e5,0 1px 2px rgba(10,30,60,.10),inset 0 1px 2px rgba(10,30,60,.08)}
+.cta{margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:30px;font-size:14px;font-weight:500;text-decoration:none}
+.btn:hover{background:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 48px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 8px 24px rgba(10,30,60,.05)}
+.stat .v{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.stat .l{margin-top:6px;font-size:14px;color:var(--mut);line-height:1.45}
+figure{margin:0 0 48px}
+figure img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#fff}
+figcaption{margin-top:10px;font-size:13px;color:var(--mut)}
+section{margin-bottom:56px}
+h2{font-weight:300;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;line-height:1.1;margin-bottom:14px}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px}
+p{color:#2b3440;font-weight:300;font-size:17px}
+p+p{margin-top:12px}
+code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--panel);padding:1px 6px;border-radius:5px}
+pre{margin:18px 0;background:#0d1320;color:#cfe1ff;border-radius:14px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7}
+pre .c{color:#6b7c99}
+/* layered flow */
+.flow{display:grid;gap:10px;margin:22px 0 8px}
+.layer{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.layer .k{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent)}
+.layer .d{font-size:15px;color:#2b3440;font-weight:300}
+.layer .d b{font-weight:500;color:var(--ink)}
+.arrow{text-align:center;color:var(--mut);font-size:13px;line-height:1}
+table{border-collapse:collapse;margin-top:14px;font-size:15px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-weight:500;color:var(--ink);background:var(--soft)}
+td{color:#2b3440;font-weight:300}
+.tablewrap{overflow-x:auto}
+ul.list{margin:14px 0 0 20px;color:#2b3440;font-weight:300}
+ul.list li{margin-bottom:9px}
+ul.list b{font-weight:500;color:var(--ink)}
+.note{margin-top:28px;padding:16px 20px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:14.5px;color:var(--mut)}
+.chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px 14px;margin:20px 0 0;position:relative}
+.chart h3{font-size:16px;margin:0 0 2px}
+.chart .sub{font-size:13.5px;color:var(--mut);margin-bottom:12px}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;font-style:normal}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{font-family:'JetBrains Mono',monospace;font-size:12px;fill:var(--mut)}
+.chart svg text.val{fill:var(--ink);font-weight:500}
+.chart svg .hit{fill:transparent;cursor:default}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .12s;white-space:nowrap;transform:translate(-50%,-115%)}
+.caption{margin-top:10px;font-size:13px;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:13px;color:var(--mut)}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.tags span{transition:none}}
+@media(max-width:720px){
+  nav{padding:16px 22px}.wrap{padding:0 22px}
+  header{padding:52px 0 28px}
+  .stats{grid-template-columns:1fr}
+  .layer{grid-template-columns:1fr;gap:4px}
+  th,td{padding:9px 10px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">Soly<span>.</span></a>
+  <a class="back" href="index.html#projects">← Back to projects</a>
+</nav>
+
+<main>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Project · 2026</div>
+    <h1>Cairo Air Quality Pipeline</h1>
+    <p class="lede">A daily pipeline that pulls Cairo’s hourly air quality readings from the Open-Meteo API, lands them in PostgreSQL, models them into a star schema with dbt and tests the result. Airflow runs it, and the whole stack starts with one Docker Compose command.</p>
+    <div class="tags"><span>Python</span><span>Airflow</span><span>dbt</span><span>PostgreSQL</span><span>Docker Compose</span><span>GitHub Actions</span><span>Terraform</span><span>AWS</span></div>
+    <div class="cta"><a class="btn" href="https://github.com/SolyZak/cairo-air-quality-pipeline" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
+  </header>
+
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><div class="v">94</div><div class="l">automated checks on every push: 54 Python unit tests and 40 dbt tests</div></div>
+    <div class="stat" role="listitem"><div class="v">4</div><div class="l">guards that reject a bad API response before anything is written</div></div>
+    <div class="stat" role="listitem"><div class="v">1</div><div class="l">command to run it all: <code>docker compose up</code></div></div>
+  </div>
+
+  <figure>
+    <img src="assets/projects/cairo-airflow-grid.jpg" width="1600" height="1039" alt="Airflow grid view of the daily DAG: check_warehouse_ready, ingest, dbt_run and dbt_test, with a history of scheduled, manual and backfill runs">
+    <figcaption>The DAG in Airflow: <code>check_warehouse_ready → ingest → dbt_run → dbt_test</code>, daily at 03:00 UTC. The history includes scheduled, manual and backfill runs.</figcaption>
+  </figure>
+
+  <section>
+    <h2>How the data flows</h2>
+    <p>Three schemas, so a table’s prefix tells you how much to trust it.</p>
+    <div class="flow">
+      <div class="layer"><div class="k">source</div><div class="d"><b>Open-Meteo Air Quality API</b>: hourly PM2.5, PM10, NO₂ and O₃ for Cairo</div></div>
+      <div class="arrow">↓ Python loader: fetch → validate → land → upsert</div>
+      <div class="layer"><div class="k">raw</div><div class="d"><b>Every API response, exactly as received.</b> Append-only, never updated, so any number can be replayed from the original later.</div></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><div class="k">staging</div><div class="d"><b>Typed, deduplicated readings.</b> The primary key is the natural key (location, pollutant, hour), so re-loading a day changes no row counts.</div></div>
+      <div class="arrow">↓ dbt</div>
+      <div class="layer"><div class="k">analytics</div><div class="d"><b>The star schema</b>: <code>dim_date</code>, <code>dim_pollutant</code> and an incremental <code>fct_hourly_readings</code>, what a dashboard would read.</div></div>
+    </div>
+    <figure style="margin-top:22px">
+      <img src="assets/projects/cairo-dbt-lineage.jpg" width="1600" height="600" loading="lazy" alt="dbt lineage graph: staging.pollutants and staging.hourly_readings feed stg_hourly_readings, dim_pollutant, dim_date and fct_hourly_readings, which feed two data tests">
+      <figcaption>dbt lineage, from the two staging tables through the star schema to the two custom data tests.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Ingestion that fails loudly</h2>
+    <p>Each run asks for a <b>7-day window</b> and upserts it. The overlap is deliberate: a day that was incomplete when first fetched is completed by the next six runs, and any value the API revises gets corrected without special handling.</p>
+    <p>Before anything is written, four guards check the response, because a loud failure beats loading plausible-looking nonsense:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Guard</th><th>Catches</th></tr></thead>
+      <tbody>
+        <tr><td>UTC offset isn’t 0</td><td>a timezone change that would shift every timestamp</td></tr>
+        <tr><td>Array lengths don’t match</td><td>values silently misaligned against their timestamps</td></tr>
+        <tr><td>A pollutant is missing</td><td>a variable dropped from the response</td></tr>
+        <tr><td>Unexpected unit</td><td>a scale change; mg/m³ instead of µg/m³ would make everything 1000× wrong</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:16px">Forecast hours are thrown away. The API returns the rest of today as a prediction; written into a table of readings, they would skew every average and let a freshness check pass on data that doesn’t exist yet.</p>
+    <p>The DAG takes its window from the run’s <b>data interval</b> rather than today’s date, so a backfill for last month fetches last month’s data. Manual runs are the exception: in Airflow 3 they carry no data interval at all, so the task falls back to the current date and logs that it did. That was a <code>KeyError</code> the first time I triggered a run by hand — scheduled runs had never exercised the path — and it is why the fallback is written out explicitly rather than assumed.</p>
+  </section>
+
+  <section>
+    <h2>The idempotent upsert</h2>
+    <p>Because every run re-fetches a 7-day window, the same reading is offered to the database seven times. Nothing above prevents that from writing seven times. This does, and it is nine lines of SQL:</p>
+<pre>INSERT INTO staging.hourly_readings
+    (location_code, pollutant_code, measured_at_utc,
+     value, unit, source_response_id)
+VALUES %s
+ON CONFLICT (location_code, pollutant_code, measured_at_utc)
+DO UPDATE SET
+    value              = EXCLUDED.value,
+    unit               = EXCLUDED.unit,
+    source_response_id = EXCLUDED.source_response_id,
+    loaded_at          = now()
+WHERE staging.hourly_readings.value IS DISTINCT FROM EXCLUDED.value
+   OR staging.hourly_readings.unit  IS DISTINCT FROM EXCLUDED.unit
+RETURNING (xmax = 0) AS was_insert</pre>
+    <p><b>The primary key is the natural key of a measurement</b> — location, pollutant, hour — not a generated id. A repeated window cannot duplicate a row because there is nowhere for a duplicate to go: it collides and updates instead. That is what makes the pipeline safe to re-run at all.</p>
+    <p><b>The <code>WHERE</code> clause turns an unchanged row into a genuine no-op.</b> Without it, a re-run rewrites all 624 rows with identical values — same data, but 624 dead tuples for the vacuum to clear, and <code>loaded_at</code> quietly changes meaning from “when this value last changed” to “when we last looked at it”. The incremental model downstream reads that column, so the distinction is load-bearing rather than tidiness.</p>
+    <p><b>It has to be <code>IS DISTINCT FROM</code>, not <code>&lt;&gt;</code>.</b> Readings are nullable on purpose: NULL means the API had no value for that hour, and the row is kept so the gap stays countable. In SQL <code>NULL &lt;&gt; NULL</code> is not true, it is NULL — so a plain <code>&lt;&gt;</code> would treat every null row as changed and rewrite it on every single run. <code>IS DISTINCT FROM</code> is null-aware and gets it right.</p>
+    <p><b><code>RETURNING (xmax = 0)</code> tells inserts apart from updates</b> in a single statement, so the log can report what actually happened. <code>xmax</code> is zero on a freshly inserted tuple and non-zero on one produced by an update. It is an implementation detail rather than documented API, so it only drives a log line — nothing depends on it being right.</p>
+
+    <div class="chart" id="chartRuns">
+      <h3>What each run actually wrote</h3>
+      <div class="sub">The same 7-day window ingested twice, with nothing changed at the source in between</div>
+      <div class="legend"><span><i style="background:var(--run1)"></i>First run</span><span><i style="background:var(--run2)"></i>Same window again</span></div>
+      <svg viewBox="0 0 640 250" height="250" role="img" aria-label="Grouped bar chart. First run: 624 rows inserted, 0 changed, 0 unchanged. The same window again: 0 inserted, 0 changed, 624 unchanged."></svg>
+      <div class="tip" aria-hidden="true"></div>
+    </div>
+    <p class="caption">624 readings submitted both times. The second run wrote nothing at all.</p>
+  </section>
+
+  <section>
+    <h2>The key decision: incremental, not full refresh</h2>
+    <p>Rebuilding the fact table every night would be quick today, with only a few thousand rows. I made it incremental anyway, because a rebuild’s cost grows with the age of the project, not the size of the change. The table gains 96 rows a day and never deletes, so after a year a rebuild rewrites ~35k rows to add 96. A second city or finer-grained readings would multiply that.</p>
+    <p>The easy mistake is filtering on measurement time. That never picks up a value the API revises for an hour already loaded. The filter uses the loader’s own watermark instead:</p>
+<pre><span class="c">-- fct_hourly_readings: only new and corrected rows</span>
+{% if is_incremental() %}
+where loaded_at &gt;= (select coalesce(max(source_loaded_at), '1900-01-01') from {{ this }})
+{% endif %}</pre>
+    <p>That only works because the loader moves <code>loaded_at</code> when a value genuinely changes: its upsert carries <code>WHERE value IS DISTINCT FROM EXCLUDED.value</code>. It uses <code>IS DISTINCT FROM</code> rather than <code>&lt;&gt;</code> because readings can be null, and <code>NULL &lt;&gt; NULL</code> isn’t true.</p>
+    <p><b>Verified:</b> after one historical reading was altered by hand, the loader reported 1 changed row out of 96, and dbt carried exactly that row through.</p>
+    <p>The strategy is <code>delete+insert</code>, and the comparison is <code>&gt;=</code> rather than <code>&gt;</code>. Rows written in the same transaction share a timestamp, so a strict <code>&gt;</code> can step over one of them. Reprocessing a handful of rows twice costs milliseconds; missing one costs correctness, and nothing tells you it happened.</p>
+  </section>
+
+  <section>
+    <h2>Proving the tests catch problems</h2>
+    <p>The 94 checks run as two parallel GitHub Actions jobs on every push, unit tests and dbt tests, because they fail for unrelated reasons. CI never calls the real API; it seeds a fixed fixture, so a bad day at someone else’s service can’t turn the build red.</p>
+    <p><b>Constraints and tests police different things.</b> PostgreSQL constraints reject what is <i>impossible</i>: a negative concentration, a timestamp that is not on the hour, a pollutant code that is not in the reference table. dbt tests flag what is <i>implausible</i>: a PM2.5 of 1500, a table that has stopped moving, a broken key. Impossible data should never land. Implausible data should land and raise a flag, because you want to see it and decide for yourself.</p>
+    <p>Every test was shown to <b>fail on bad data</b>, not just to pass on good data:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Injected fault</th><th>What happened</th></tr></thead>
+      <tbody>
+        <tr><td>PM2.5 = 1500 µg/m³</td><td>the per-pollutant plausibility test failed; the coarse range test correctly passed</td></tr>
+        <tr><td>PM2.5 = 99999</td><td>both range tests failed</td></tr>
+        <tr><td>Readings aged 5 days</td><td>the freshness test failed</td></tr>
+        <tr><td>Forecast filter changed from <code>&gt;</code> to <code>&gt;=</code></td><td>exactly the boundary unit test failed</td></tr>
+        <tr><td>Unknown units coerced instead of rejected</td><td>four unit tests failed</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:16px">Two freshness checks measure different things. One asks how long since the loader last wrote; the other asks how old the newest measurement is. On data aged five days but loaded just now, the first passed and the second failed. That’s a pipeline running perfectly against a source serving stale data, and only one of the two checks notices.</p>
+
+    <h3 style="margin-top:30px">Where the 40 dbt tests go</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Kind</th><th>Count</th><th>Covers</th></tr></thead>
+      <tbody>
+        <tr><td><code>not_null</code></td><td>26</td><td>Every key, and every column that must always carry a value</td></tr>
+        <tr><td><code>unique</code></td><td>5</td><td>Dimension keys, and the fact’s three-column grain via an md5 surrogate</td></tr>
+        <tr><td><code>relationships</code></td><td>3</td><td>Fact to both dimensions, staging to the pollutant reference table</td></tr>
+        <tr><td><code>accepted_range</code></td><td>2</td><td>Concentration and hour-of-day — a local generic test, not a package dependency</td></tr>
+        <tr><td><code>accepted_values</code></td><td>2</td><td>The day-of-week domain, and that the unit is always µg/m³</td></tr>
+        <tr><td>Singular SQL tests</td><td>2</td><td>Per-pollutant plausibility, and 48-hour data recency</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px">That is what <code>dbt test</code> runs. A <code>dbt build</code> reports 44 nodes, because it also builds the four models on the way through.</p>
+  </section>
+
+
+  <section>
+    <h2>Smaller decisions that matter</h2>
+    <ul class="list">
+      <li><b>UTC in the key, local time derived.</b> Cairo moves between UTC+2 and UTC+3; a local-time key would duplicate one hour and lose another at every daylight-saving change.</li>
+      <li><b>The date dimension uses Cairo’s calendar day,</b> and Egypt’s weekend is Friday and Saturday. The western default would put the weekly pollution dip on the wrong days.</li>
+      <li><b>Nulls are kept, not dropped,</b> so gaps in the data stay countable instead of hidden.</li>
+      <li><b>Raw commits before staging, in its own transaction.</b> A response that breaks the parser is exactly the one worth keeping.</li>
+      <li><b>Two layers of retry:</b> quick HTTP retries for blips, and Airflow retries with exponential backoff for outages. dbt tasks retry only once, since a failing test fails the same way every time.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next: running it on AWS, written in Terraform</h2>
+    <p>The same pipeline is moving to AWS, and the infrastructure is code from the first file. The network, storage, access and cost controls are written; the compute and database instances come next. The stack is designed to sit near <b>$16 a month</b>, and every choice below is about keeping it cheap without making it unsafe.</p>
+    <ul class="list">
+      <li><b>The budget alarm is the first file in the stack.</b> It emails at 50% and 100% of a $25 monthly ceiling, plus a <i>forecasted</i> alert that fires the morning an expensive mistake is made, not three weeks later when the bill lands.</li>
+      <li><b>No NAT gateway.</b> At roughly $33 a month before any traffic, it would cost more than the whole budget. Instead the app server sits in a public subnet behind a locked-down security group, the database sits in private subnets with no route to the internet, and S3 is reached through a gateway endpoint, which is free.</li>
+      <li><b>No access keys anywhere.</b> The server assumes an IAM role and gets short-lived, automatically rotated credentials. Its policy covers this one bucket’s objects, not <code>s3:*</code> on everything.</li>
+      <li><b>Admin access is pinned to one IP address,</b> and Terraform refuses <code>0.0.0.0/0</code> outright: an Airflow UI open to the internet is a remote code execution endpoint with a login form in front of it.</li>
+      <li><b>The database only accepts connections from the app’s security group</b>, so the rule survives the server’s IP changing on its daily stop/start, and it has no outbound rule at all, which leaves one fewer way out for a compromise.</li>
+      <li><b>Raw API payloads move to S3</b>, encrypted and with public access blocked, with Postgres keeping a pointer. Database storage can only grow, and object storage is far cheaper per GB.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Scope choices</h2>
+    <p>Left out on purpose for a one-person project, with what I would use on a team:</p>
+    <ul class="list">
+      <li><b>Migrations:</b> schema changes are a rebuild, which the append-only raw layer makes safe. A team would use Alembic or Flyway.</li>
+      <li><b>Database roles:</b> the loader, dbt and Airflow share one user locally. In production each gets a least-privilege role.</li>
+      <li><b>More cities:</b> the grain already carries <code>location_code</code>, so adding cities is a config change rather than a schema change.</li>
+    </ul>
+    <div class="note">Full design notes, setup steps, the Terraform and every test are in the <a href="https://github.com/SolyZak/cairo-air-quality-pipeline" target="_blank" rel="noopener">GitHub repository</a>.</div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Soliman Zakaria</span><a class="back" href="index.html#projects">← Back to projects</a></div>
+</footer>
+<script>
+(function(){
+  const box=document.getElementById('chartRuns'); if(!box) return;
+  const NS='http://www.w3.org/2000/svg';
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+  const vbar=(x,y,w,h)=>{const r=Math.min(4,h,w/2);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;};
+  const svg=box.querySelector('svg'), tip=box.querySelector('.tip');
+  const show=(evt,html)=>{const r=box.getBoundingClientRect();tip.innerHTML=html;tip.style.left=(evt.clientX-r.left)+'px';tip.style.top=(evt.clientY-r.top)+'px';tip.style.opacity=1;};
+  const hide=()=>{tip.style.opacity=0;};
+  const css=getComputedStyle(document.documentElement);
+  const C={run1:css.getPropertyValue('--run1').trim(),run2:css.getPropertyValue('--run2').trim(),grid:css.getPropertyValue('--grid').trim()};
+  const cats=['Inserted','Changed','Unchanged'], a=[624,0,0], b=[0,0,624];
+  let last=0;
+  const draw=()=>{
+    const VW=Math.round(svg.parentElement.clientWidth-44); if(VW===last||VW<200) return; last=VW;
+    svg.innerHTML=''; svg.setAttribute('viewBox',`0 0 ${VW} 250`);
+    const L=46,R=8,T=18,B=30,W=VW-L-R,H=250-T-B,max=650;
+    const y=v=>T+H-(v/max)*H;
+    [0,200,400,600].forEach(v=>{
+      el('line',{x1:L,x2:L+W,y1:y(v),y2:y(v),stroke:v?C.grid:'rgba(8,20,40,.25)','stroke-width':1},svg);
+      el('text',{x:L-10,y:y(v)+4,'text-anchor':'end'},svg).textContent=v;
+    });
+    const gw=W/cats.length, bw=Math.min(46,gw*0.3), gap=2;
+    cats.forEach((cat,i)=>{
+      const cx=L+gw*i+gw/2;
+      [[a[i],C.run1,cx-bw-gap/2],[b[i],C.run2,cx+gap/2]].forEach(([v,c,x])=>{
+        if(v>0) el('path',{d:vbar(x,y(v),bw,T+H-y(v)),fill:c},svg);
+        el('text',{x:x+bw/2,y:(v>0?y(v):T+H)-6,'text-anchor':'middle',class:'val'},svg).textContent=v;
+      });
+      el('text',{x:cx,y:T+H+20,'text-anchor':'middle'},svg).textContent=cat;
+      const hit=el('rect',{x:cx-gw/2,y:T,width:gw,height:H,class:'hit'},svg);
+      const html=`<b>${cat}</b><br>First run: ${a[i]} · Again: ${b[i]}`;
+      hit.addEventListener('pointermove',e=>show(e,html)); hit.addEventListener('pointerleave',hide);
+    });
+  };
+  draw(); addEventListener('resize',draw);
+})();
+</script>
+<script>document.addEventListener('touchstart',function(){},{passive:true});</script>
+</body>
+</html>

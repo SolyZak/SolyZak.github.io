@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<title>Soly — Data Engineer · ML Engineer · Software Engineer</title>
-<meta name="description" content="Soliman Shawkat — Data Engineer, ML Engineer and Software Engineer. I design data pipelines, train and deploy ML models, and ship full-stack products end to end.">
+<title>Soly — Data Engineer · Backend Engineer</title>
+<meta name="description" content="Soliman Zakaria — Data Engineer and Backend Engineer. I build data pipelines and star-schema warehouses, and the APIs and dashboards on top of them.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230f1419'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Arial,sans-serif'%20font-size='20'%20font-weight='700'%20fill='white'%20text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,7 +121,12 @@ nav .links a:hover{color:var(--ink)}
 #stackCanvas{position:absolute;inset:0;width:100%;height:100%}
 /* desktop: chips are visually hidden but read by screen readers (the 3D keyboard is decorative) */
 .stack-chips{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.stack-chips span{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);border:1px solid var(--line);padding:9px 15px;border-radius:30px;background:#fff;box-shadow:0 4px 14px rgba(10,30,60,.05)}
+.stack-chips{padding-bottom:4px}
+.stack-chips span{font-family:'JetBrains Mono',monospace;font-size:13px;color:#2b3440;padding:9px 14px;border-radius:9px;
+  background:linear-gradient(180deg,#ffffff 0%,#eef2f8 100%);border:1px solid rgba(8,20,40,.13);
+  box-shadow:0 4px 0 #cfd8e5,0 6px 12px rgba(10,30,60,.10),inset 0 1px 0 #fff;
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.stack-chips span:active{transform:translateY(4px);box-shadow:0 0 0 #cfd8e5,0 1px 2px rgba(10,30,60,.10),inset 0 1px 2px rgba(10,30,60,.08)}
 #kbTip{position:fixed;z-index:5;transform:translate(-50%,-130%);font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff;background:#2563eb;padding:6px 12px;border-radius:7px;opacity:0;transition:.15s;pointer-events:none}
 .stackline{margin-top:16px;text-align:center;color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:13px}
 /* projects — responsive grid: 2 cols desktop / 1 col mobile; featured spans full width.
@@ -134,9 +139,22 @@ nav .links a:hover{color:var(--ink)}
 .proj h3{font-size:21px;margin:12px 0 8px;font-weight:500}
 .proj p{color:var(--mut);font-size:14.5px;line-height:1.55;flex:1;font-weight:300}
 .proj .ts{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
-.proj .ts span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);border:1px solid var(--line);padding:4px 9px;border-radius:30px}
+.proj .ts{padding-bottom:3px}
+/* tags + badge are small keycaps: light top face, a darker 3px "side" (box-shadow), and a press that sinks the key */
+.key,.proj .ts span{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3a4552;padding:5px 10px;border-radius:7px;
+  background:linear-gradient(180deg,#ffffff 0%,#eef2f8 100%);border:1px solid rgba(8,20,40,.13);
+  box-shadow:0 3px 0 #cfd8e5,0 4px 8px rgba(10,30,60,.10),inset 0 1px 0 #fff;
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.proj .ts span:hover{background:linear-gradient(180deg,#ffffff 0%,#f4f7fc 100%)}
+.proj .ts span:active{transform:translateY(3px);box-shadow:0 0 0 #cfd8e5,0 1px 2px rgba(10,30,60,.10),inset 0 1px 2px rgba(10,30,60,.08)}
 .proj-link{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
 .proj-link:hover{text-decoration:underline}
+.proj-links{margin-top:16px;display:flex;gap:18px;flex-wrap:wrap}
+.proj-links .proj-link{margin-top:0}
+.earlier{margin:72px 0 22px}
+.earlier-title{font-weight:300;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em}
+.proj--compact{min-height:0}
+.proj--compact h3{margin-top:0}
 /* ---- case-study media (aspect-ratio box reserves space => zero layout shift) ---- */
 .card-media{position:relative;aspect-ratio:16/10;background:var(--panel);overflow:hidden;flex-shrink:0}
 .card-media>img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
@@ -153,14 +171,19 @@ nav .links a:hover{color:var(--ink)}
 .card-media.is-private span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8fb0e6}
 /* featured (wider) card + click-to-swap gallery */
 .proj.featured{grid-column:span 3}
+.proj.featured .card-media.is-private{aspect-ratio:16/4}
 .card-thumbs{display:flex;gap:8px;padding:14px 26px 0}
 .card-thumbs button{flex:1;aspect-ratio:16/10;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55;transition:opacity .2s}
 .card-thumbs button:hover{opacity:.85}
 .card-thumbs button[aria-current="true"]{opacity:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .card-thumbs img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 /* badge that stands in for the repo link on the private card */
-.proj-badge{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.03em;color:var(--accent);background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.28);padding:7px 14px;border-radius:30px}
-.proj-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.proj-badge{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.03em;color:#1d4ed8;padding:7px 14px;border-radius:9px;
+  background:linear-gradient(180deg,#f7f9ff 0%,#e4ecff 100%);border:1px solid rgba(37,99,235,.32);
+  box-shadow:0 3px 0 #b5c7f2,0 5px 10px rgba(37,99,235,.14),inset 0 1px 0 #fff;
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.proj-badge:active{transform:translateY(3px);box-shadow:0 0 0 #b5c7f2,0 1px 2px rgba(37,99,235,.14),inset 0 1px 2px rgba(37,99,235,.10)}
+.proj-badge .dot{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:var(--accent)}
 /* ---- scroll-reveal: choreographed directional entrances. Hidden state ONLY applies with the js class,
    so if JS never runs the cards stay fully visible. Uniform physics; only opacity + transform animate. ---- */
 html.js .proj{opacity:0;will-change:opacity,transform;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*100ms)}
@@ -237,8 +260,13 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   .band .txt{padding-bottom:12vh}
   .foot{justify-content:center;text-align:center}
 }
+/* ---- 3D fallback: set by JS when WebGL is missing, three.js fails to load (e.g. Safari < 16.4 has no
+   import maps), or the GPU drops the context. Same static layout as phones, so no section is left blank. ---- */
+html.no3d #stage,html.no3d #anatomy,html.no3d .kbwrap{display:none}
+html.no3d .stack-chips{position:static;width:auto;height:auto;margin:24px 0 0;clip:auto;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 /* ---- reduced motion: no scroll-driven 3D, no large motion; fully static & readable ---- */
 @media (prefers-reduced-motion: reduce){
+  .proj .ts span,.proj-badge,.stack-chips span{transition:none}
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   html{scroll-behavior:auto}
   .reveal{opacity:1 !important;transform:none !important}
@@ -267,9 +295,9 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 <!-- HERO -->
 <header class="scene" id="hero">
   <div class="wrap"><div class="copy">
-    <div class="eyebrow reveal" data-r>Data Engineer · ML Engineer · Software Engineer</div>
+    <div class="eyebrow reveal" data-r>Data Engineer · Backend Engineer</div>
     <h1 class="reveal" data-r>Building data<br>systems that<br><b>actually ship.</b></h1>
-    <div class="sub reveal" data-r>Hi, I'm Soliman Shawkat. I design pipelines, train models, and ship full-stack products end to end.</div>
+    <div class="sub reveal" data-r>Hi, I'm Soliman Zakaria. I build data pipelines and warehouses, and the backend APIs and dashboards on top of them.</div>
     <div class="cta reveal" data-r><a class="btn solid" href="#projects">View my work</a><a class="btn" href="#contact">Let's talk</a></div>
   </div></div>
 </header>
@@ -277,12 +305,12 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 <!-- PINNED ANATOMY (keyboard disassembles) -->
 <section id="anatomy">
   <div class="anatomy-cap" id="anatEye"><h2 class="thin"><span id="anatL">One system,</span><span id="anatR">taken apart.</span></h2></div>
-  <div class="anatomy-cap" id="capL"><div class="lab">Raw data in</div><p>Streaming &amp; batch sources, ingested and modelled into a clean foundation.</p></div>
-  <div class="anatomy-cap" id="capR"><div class="lab">Product out</div><p>Models and typed front-ends, deployed where they create value.</p></div>
+  <div class="anatomy-cap" id="capL"><div class="lab">Raw data in</div><p>Batch &amp; incremental sources, ingested and modelled into a clean foundation.</p></div>
+  <div class="anatomy-cap" id="capR"><div class="lab">Product out</div><p>APIs and dashboards on top of the warehouse, deployed where they create value.</p></div>
   <div class="anatomy-cap" id="specPanel">
-    <div><span class="k">Role</span><span class="v">Data · ML · Software</span></div>
-    <div><span class="k">Pipeline</span><span class="v">ingest → model → ship</span></div>
-    <div><span class="k">Core stack</span><span class="v">Python · Spark · PyTorch</span></div>
+    <div><span class="k">Role</span><span class="v">Data · Backend</span></div>
+    <div><span class="k">Pipeline</span><span class="v">ingest → model → serve</span></div>
+    <div><span class="k">Core stack</span><span class="v">Python · SQL · Spring Boot</span></div>
     <div><span class="k">Focus</span><span class="v">production, not notebooks</span></div>
   </div>
 </section>
@@ -292,104 +320,71 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
   <div class="wrap"><div class="copy reveal" data-r>
     <div class="num">data engineering</div>
     <h2 class="thin">Pipelines<br>&amp; infra.</h2>
-    <p>I move data reliably at scale — streaming and batch ingestion, warehouses and lakehouses, orchestration and observability.</p>
-    <div class="feat"><div><span class="dot"></span>Streaming + batch ingestion</div><div><span class="dot"></span>Warehouse / lakehouse modelling</div><div><span class="dot"></span>Orchestration &amp; data quality</div></div>
+    <p>I build batch and incremental ingestion into star-schema warehouses, with orchestration and data-quality checks built in.</p>
+    <div class="feat"><div><span class="dot"></span>Batch + incremental ingestion</div><div><span class="dot"></span>Star-schema warehouse modelling</div><div><span class="dot"></span>Orchestration &amp; data quality</div></div>
   </div></div>
 </section>
 
 <!-- CINEMATIC BAND -->
 <section class="band">
-  <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=68" alt="Rows of servers in a data center" loading="lazy" decoding="async">
+  <img src="assets/band-datacenter.jpg" width="1600" height="898" alt="Rows of servers in a data center" loading="lazy" decoding="async"><!-- photo: Unsplash (photo-1558494949-ef010cbdcc31), self-hosted -->
   <div class="grad"></div>
   <div class="wrap"><div class="txt">
-    <h3 class="thin">Infrastructure that runs 24/7.</h3>
-    <p>From a single source to a production warehouse — built to stay up, stay observable, and stay fast.</p>
+    <h3 class="thin">Six sources, one warehouse.</h3>
+    <p>62 table-level jobs, each one a row in a control table — so adding a table is an insert, not a new flow.</p>
   </div></div>
 </section>
 
 <!-- DISCIPLINE 2 -->
 <section class="scene disc" id="d2">
   <div class="wrap"><div class="copy reveal" data-r>
-    <div class="num">ml engineering</div>
-    <h2 class="thin">Models<br>&amp; ML.</h2>
-    <p>From features to production: I build, evaluate and ship models where they actually create value — not just notebooks.</p>
-    <div class="feat"><div><span class="dot"></span>Feature engineering &amp; EDA</div><div><span class="dot"></span>Training, tuning &amp; evaluation</div><div><span class="dot"></span>Deployment &amp; monitoring</div></div>
+    <div class="num">computer vision</div>
+    <h2 class="thin">Models in<br>the pipeline.</h2>
+    <p>At Eden I shipped the verification and change-detection stages of an inspection pipeline for guard-submitted photos, plus an ingest quality gate that rejects unusable captures.</p>
+    <div class="feat"><div><span class="dot"></span>CLIP · DINOv2 · OpenCV</div><div><span class="dot"></span>Verification &amp; change detection</div><div><span class="dot"></span>Ingest quality gates</div></div>
   </div></div>
 </section>
 
 <!-- DISCIPLINE 3 -->
 <section class="scene disc" id="d3">
   <div class="wrap"><div class="copy reveal" data-r>
-    <div class="num">software engineering</div>
-    <h2 class="thin">Full-stack<br>apps.</h2>
-    <p>The product layer on top of the data — typed APIs, services and front-ends, tested and deployed end to end.</p>
-    <div class="feat"><div><span class="dot"></span>APIs &amp; microservices</div><div><span class="dot"></span>Typed front-ends</div><div><span class="dot"></span>CI/CD &amp; cloud deploy</div></div>
+    <div class="num">backend engineering</div>
+    <h2 class="thin">APIs &amp;<br>dashboards.</h2>
+    <p>The product layer on top of the data — REST APIs and the dashboards they feed, tested and deployed end to end.</p>
+    <div class="feat"><div><span class="dot"></span>REST APIs · Spring Boot, FastAPI, Flask</div><div><span class="dot"></span>React dashboards</div><div><span class="dot"></span>Docker &amp; GitHub Actions CI</div></div>
   </div></div>
   <div class="winstack reveal" data-r id="winstack">
-    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>pipeline.py</span></div>
-      <div class="wbody"><span class="c"># ship data → product</span><br><span class="k">def</span> <span class="f">pipeline</span>(src):<br>&nbsp;&nbsp;df = transform(extract(src))<br>&nbsp;&nbsp;deploy(<span class="f">train</span>(df))<br>&nbsp;&nbsp;<span class="k">return</span> <span class="s">"✓ shipped"</span><span class="cursor"></span></div></div>
-    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>GET /api/score</span></div>
-      <div class="wbody"><span class="c">200 OK · 38ms</span><br>{<br>&nbsp;&nbsp;<span class="f">"user"</span>: <span class="s">"u_8123"</span>,<br>&nbsp;&nbsp;<span class="f">"score"</span>: <span class="s">0.94</span>,<br>&nbsp;&nbsp;<span class="f">"model"</span>: <span class="s">"v3.2"</span><br>}</div></div>
-    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>deploy · CI</span></div>
-      <div class="wbody"><span class="s">✓</span> tests passed (142)<br><span class="s">✓</span> image built<br><span class="s">✓</span> pushed to registry<br><span class="s">✓</span> rolled out · prod<br><span class="c">deploy complete</span></div></div>
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>load.py</span></div>
+      <div class="wbody"><span class="c"># source → warehouse</span><br><span class="k">def</span> <span class="f">load</span>(table):<br>&nbsp;&nbsp;rows = extract(table, since=watermark)<br>&nbsp;&nbsp;<span class="f">upsert</span>(warehouse, rows)<br>&nbsp;&nbsp;<span class="k">return</span> <span class="s">"✓ loaded"</span><span class="cursor"></span></div></div>
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>GET /api/kpis</span></div>
+      <div class="wbody"><span class="c">200 OK</span><br>{<br>&nbsp;&nbsp;<span class="f">"kpis_live"</span>: <span class="s">22</span>,<br>&nbsp;&nbsp;<span class="f">"catalogued"</span>: <span class="s">28</span>,<br>&nbsp;&nbsp;<span class="f">"source"</span>: <span class="s">"warehouse"</span><br>}</div></div>
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>ci · GitHub Actions</span></div>
+      <div class="wbody"><span class="s">✓</span> unit tests passed (54)<br><span class="s">✓</span> dbt tests passed (40)<br><span class="s">✓</span> docker compose build<br><span class="s">✓</span> fault-injection checks<br><span class="c">94 / 94 checks green</span></div></div>
   </div>
 </section>
 
 <!-- STACK -->
 <section class="block" id="stack">
-  <div class="wrap"><div class="head reveal" data-r><h2 class="thin">The stack I reach for.</h2><p>Every one is a tool I work with, day to day.</p></div></div>
+  <div class="wrap"><div class="head reveal" data-r><h2 class="thin">The stack I reach for.</h2><p>Tools I've used in production and in my own projects.</p></div></div>
   <div class="wrap"><div class="kbwrap"><canvas id="stackCanvas" aria-hidden="true"></canvas></div></div>
-  <div class="wrap"><div class="stack-chips"><span>Python</span><span>Pandas</span><span>NumPy</span><span>PyTorch</span><span>scikit-learn</span><span>Spark</span><span>Kafka</span><span>Airflow</span><span>Postgres</span><span>Docker</span><span>Kubernetes</span><span>AWS</span><span>FastAPI</span><span>React</span><span>TypeScript</span><span>Git</span><span>Terraform</span><span>Linux</span></div></div>
+  <div class="wrap"><div class="stack-chips"><span>Python</span><span>SQL</span><span>Java</span><span>JavaScript/TypeScript</span><span>Apache NiFi</span><span>Airflow</span><span>dbt</span><span>pandas</span><span>PostgreSQL</span><span>MySQL</span><span>SQLite</span><span>Power BI</span><span>Spring Boot</span><span>FastAPI</span><span>Flask</span><span>React</span><span>Azure Databricks</span><span>Apache Spark (PySpark)</span><span>Docker</span><span>Docker Compose</span><span>GitHub Actions</span><span>Git</span><span>PyTorch</span><span>scikit-learn</span><span>CLIP</span><span>OpenCV</span></div></div>
 </section>
 
 <!-- PROJECTS -->
 <section class="block" id="projects">
   <div class="wrap">
-    <div class="head reveal" data-r><div class="eyebrow">// selected work</div><h2 class="thin">Projects.</h2><p>Selected work across data, ML and full-stack — from quant research to clinical software.</p></div>
+    <div class="head reveal" data-r><h2 class="thin">Projects.</h2><p>Selected work across data engineering and backend — from quant research to clinical software.</p></div>
     <div class="projects-grid">
-
-      <!-- 01 · Project Time Tracker — FEATURED (full width, click-to-swap gallery) -->
+      <!-- 01 · Eden Technologies — EMPLOYER -->
       <article class="proj featured">
-        <div class="card-media"><span class="flag">Featured</span><img src="assets/projects/time-tracker-3.jpg" width="1400" height="906" loading="eager" fetchpriority="high" decoding="async" alt="Project Time Tracker reports dashboard: budget-burned and billable KPIs, logged-vs-estimate by project, and an hours-per-week chart"></div>
-        <div class="card-thumbs" role="group" aria-label="More Time Tracker screenshots">
-          <button type="button" aria-current="true" data-full="assets/projects/time-tracker-3.jpg"><img src="assets/projects/time-tracker-3-thumb.jpg" width="420" height="272" loading="lazy" decoding="async" alt="Reports dashboard: logged vs estimate per project"></button>
-          <button type="button" aria-current="false" data-full="assets/projects/time-tracker-dashboard.jpg"><img src="assets/projects/time-tracker-dashboard-thumb.jpg" width="420" height="270" loading="lazy" decoding="async" alt="Calendar view with time blocks"></button>
-          <button type="button" aria-current="false" data-full="assets/projects/time-tracker-signin.jpg"><img src="assets/projects/time-tracker-signin-thumb.jpg" width="420" height="279" loading="lazy" decoding="async" alt="Sign-in screen"></button>
-        </div>
-        <div class="proj-body"><div class="no">01</div><h3>Project Time Tracker</h3>
-          <p>Calendar-first time tracker — log once and watch budget burn per project in real time, with week-vs-target and per-project progress.</p>
-          <div class="ts"><span>React</span><span>TypeScript</span><span>Flask</span><span>Vite</span></div>
-          <a class="proj-link" href="https://github.com/SolyZak/IndividualProject" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+        <div class="card-media is-private"><span class="flag">Featured</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Employer work</span></div>
+        <div class="proj-body"><div class="no">01</div><h3>Eden Technologies — Data Engineer (Nov 2025–present)</h3>
+          <p>Designed a metadata-driven ingestion framework on Apache NiFi loading six operational databases into a PostgreSQL star-schema warehouse (62 table-level jobs driven by one control table). Built Spring Boot REST APIs and React dashboards for a security guard management platform (22 of 28 KPIs live). Built the analytics layer for a B2B parking platform (12-table warehouse from 45 source tables, 17 reporting views). Shipped verification and change-detection stages of a computer-vision inspection pipeline (CLIP, DINOv2, SSIM, SuperPoint/LightGlue), and added an ingest quality gate that rejects unusable captures using blur and brightness thresholds.</p>
+          <div class="ts"><span>Apache NiFi</span><span>PostgreSQL</span><span>Spring Boot</span><span>React</span><span>PyTorch</span><span>CLIP</span><span>OpenCV</span></div>
+          <span class="proj-badge"><span class="dot"></span>Employer work</span></div>
       </article>
 
-      <!-- 02 · Systematic Trading Venture — PRIVATE -->
-      <article class="proj">
-        <div class="card-media is-private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Private venture</span></div>
-        <div class="proj-body"><div class="no">02</div><h3>Systematic Trading Venture</h3>
-          <p>Co-founding an early-stage startup building systematic, data-driven trading strategies. I lead the data &amp; modelling side — research pipeline, backtesting framework, and the infrastructure that turns market data into tested signals. Private venture; details available on request under NDA.</p>
-          <div class="ts"><span>Python</span><span>pandas</span><span>NumPy</span><span>Quantitative Research</span><span>Backtesting</span></div>
-          <span class="proj-badge"><span class="dot"></span>Private venture · in development</span></div>
-      </article>
-
-      <!-- 03 · Student Performance AI -->
-      <article class="proj">
-        <div class="card-media card-media--contain"><img src="assets/projects/student-performance.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="Correlation-matrix heatmap of 32 student-dataset features produced during the exploratory data analysis"></div>
-        <div class="proj-body"><div class="no">03</div><h3>Student Performance AI</h3>
-          <p>7 ML models plus K-means clustering compared on the Kaggle student dataset (395 students, 32 features) — full EDA, correlation analysis, outlier detection and evaluation.</p>
-          <div class="ts"><span>Python</span><span>scikit-learn</span><span>TensorFlow</span><span>pandas</span></div>
-          <a class="proj-link" href="https://github.com/SolyZak/StudentPerformanceAI" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      </article>
-
-      <!-- 04 · Regional Data Pipeline -->
-      <article class="proj">
-        <div class="card-media card-media--contain"><img src="assets/projects/regional-data-pipeline.jpg" width="1200" height="871" loading="lazy" decoding="async" alt="Architecture diagram: incremental ETL from a CRM source into a staging layer, transformed into a star-schema warehouse with SCD2 dimensions and validation gates"></div>
-        <div class="proj-body"><div class="no">04</div><h3>Regional Data Pipeline</h3>
-          <p>Incremental ETL from a CRM source → staging → a star-schema warehouse with SCD2 slowly-changing dimensions, plus validation gates (row counts, null-key checks) feeding BI dashboards.</p>
-          <div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>ETL</span><span>Star schema</span><span>SCD2</span></div>
-          <a class="proj-link" href="https://github.com/SolyZak/acme-security-data-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div>
-      </article>
-
-      <!-- 05 · Patient Management System — click-to-swap gallery -->
+      <!-- 02 · Patient Management System — click-to-swap gallery -->
       <article class="proj">
         <div class="card-media"><img src="assets/projects/patient-management-record.jpg" width="1200" height="833" loading="lazy" decoding="async" alt="ClinicApp patient record screen showing vitals, a highlighted allergy alert, and visit notes"></div>
         <div class="card-thumbs" role="group" aria-label="More Patient Management screenshots">
@@ -397,45 +392,120 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
           <button type="button" aria-current="false" data-full="assets/projects/patient-management-dashboard.jpg"><img src="assets/projects/patient-management-dashboard-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Patient list dashboard"></button>
           <button type="button" aria-current="false" data-full="assets/projects/patient-management-login.jpg"><img src="assets/projects/patient-management-login-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Branded login screen"></button>
         </div>
-        <div class="proj-body"><div class="no">05</div><h3>Patient Management System</h3>
-          <p>Full-stack clinical records app for a pulmonary &amp; critical-care practice — visit documentation (vitals, diagnoses, medications), allergy alerts, JWT-authenticated sessions, and one-click SQLite backup&nbsp;/&nbsp;restore with CSV export.</p>
-          <div class="ts"><span>FastAPI</span><span>React</span><span>JWT</span><span>SQLite</span><span>Backup / restore</span></div>
+        <div class="proj-body"><div class="no">02</div><h3>Patient Management System</h3>
+          <p>Full-stack clinical records app for a pulmonary &amp; critical-care practice, built end to end and deployed on-site as a standalone app that non-technical staff run unaided — visit documentation, allergy alerts, JWT authentication with bcrypt-hashed passwords, and one-click backup&nbsp;/&nbsp;restore. In daily use by the doctor and front desk.</p>
+          <div class="ts"><span>FastAPI</span><span>React</span><span>SQLite</span><span>JWT</span><span>bcrypt</span></div>
           <a class="proj-link" href="https://github.com/SolyZak/ClinicApp" target="_blank" rel="noopener">View on GitHub ↗</a></div>
       </article>
 
-      <!-- 06 · MNIST Neural Network From Scratch -->
+      <!-- 03 · Cairo Air Quality Pipeline -->
       <article class="proj">
+        <div class="card-media card-media--contain"><img src="assets/projects/cairo-air-quality.jpg" width="1200" height="779" loading="lazy" decoding="async" alt="Airflow grid view of the daily DAG: check_warehouse_ready, ingest, dbt_run and dbt_test"></div>
+        <div class="proj-body"><div class="no">03</div><h3>Cairo Air Quality Pipeline</h3>
+          <p>Daily ETL from the Open-Meteo API into a PostgreSQL star schema, orchestrated with Airflow and transformed with dbt: an idempotent natural-key upsert over an append-only raw layer, and incremental models watermarked on load time so revised source values are picked up. I injected faults to prove its 94 automated checks (54 Python unit tests, 40 dbt tests) catch them; they run in GitHub Actions on every push. Runs end to end with one Docker Compose command, and the AWS deployment is being written in Terraform.</p>
+          <div class="ts"><span>Airflow</span><span>dbt</span><span>PostgreSQL</span><span>Python</span><span>Docker Compose</span><span>GitHub Actions</span><span>Terraform</span><span>AWS</span></div>
+          <div class="proj-links"><a class="proj-link" href="cairo.html">Read the write-up →</a><a class="proj-link" href="https://github.com/SolyZak/cairo-air-quality-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div></div>
+      </article>
+
+      <!-- 04 · Egyptian E-commerce Price Tracker — in progress, no public repo -->
+      <article class="proj">
+        <div class="card-media is-private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>In progress</span></div>
+        <div class="proj-body"><div class="no">04</div><h3>Egyptian E-commerce Price Tracker</h3>
+          <p>Building a daily pipeline that scrapes product prices from two Egyptian e-commerce sites into a Databricks lakehouse on Azure: raw data kept unchanged in a bronze layer, and Spark (PySpark) transformations into silver and gold Delta tables with data quality tests.</p>
+          <div class="ts"><span>Azure Databricks</span><span>PySpark</span><span>Delta Lake</span><span>Python</span></div>
+          <span class="proj-badge"><span class="dot"></span>In progress · 2026</span></div>
+      </article>
+
+      <!-- 05 · EGX Quant — PRIVATE -->
+      <article class="proj">
+        <div class="card-media is-private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Private repo</span></div>
+        <div class="proj-body"><div class="no">05</div><h3>EGX Quant — systematic equity research platform</h3>
+          <p>Multi-module Python platform for the Egyptian Exchange: data collection across 70+ tickers, a 27-factor signal layer, walk-forward backtests with transaction costs and risk overlays, and a FastAPI dashboard. Cross-validated quarterly revenue and net income against an independent source (1 genuine discrepancy in 132 comparisons), and found and fixed a look-ahead bias in my own liquidity filter.</p>
+          <div class="ts"><span>Python</span><span>pandas</span><span>FastAPI</span><span>Backtesting</span></div>
+          <span class="proj-badge"><span class="dot"></span>Sole author · private repo · walkthrough on request</span></div>
+      </article>
+
+      <!-- 06 · Project Time Tracker — click-to-swap gallery -->
+      <article class="proj">
+        <div class="card-media"><img src="assets/projects/time-tracker-3.jpg" width="1400" height="906" loading="lazy" decoding="async" alt="Project Time Tracker reports dashboard: budget-burned and billable KPIs, logged-vs-estimate by project, and an hours-per-week chart"></div>
+        <div class="card-thumbs" role="group" aria-label="More Time Tracker screenshots">
+          <button type="button" aria-current="true" data-full="assets/projects/time-tracker-3.jpg"><img src="assets/projects/time-tracker-3-thumb.jpg" width="420" height="272" loading="lazy" decoding="async" alt="Reports dashboard: logged vs estimate per project"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/time-tracker-dashboard.jpg"><img src="assets/projects/time-tracker-dashboard-thumb.jpg" width="420" height="270" loading="lazy" decoding="async" alt="Calendar view with time blocks"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/time-tracker-signin.jpg"><img src="assets/projects/time-tracker-signin-thumb.jpg" width="420" height="279" loading="lazy" decoding="async" alt="Sign-in screen"></button>
+        </div>
+        <div class="proj-body"><div class="no">06</div><h3>Project Time Tracker</h3>
+          <p>Calendar-first time tracker — log once and watch budget burn per project in real time, with week-vs-target and per-project progress.</p>
+          <div class="ts"><span>React</span><span>TypeScript</span><span>Flask</span><span>Vite</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/IndividualProject" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+
+      <!-- 07 · Regional Data Pipeline -->
+      <article class="proj">
+        <div class="card-media card-media--contain"><img src="assets/projects/regional-data-pipeline.jpg" width="1200" height="871" loading="lazy" decoding="async" alt="Architecture diagram: incremental ETL from a CRM source into a staging layer, transformed into a star-schema warehouse with SCD2 dimensions and validation gates"></div>
+        <div class="proj-body"><div class="no">07</div><h3>Regional Data Pipeline</h3>
+          <p>Incremental ETL from a CRM source (synthetic data) → staging → a star-schema warehouse with SCD2 slowly-changing dimensions, plus validation gates (row counts, null-key checks) feeding BI dashboards.</p>
+          <div class="ts"><span>Python</span><span>SQL</span><span>SQLite</span><span>ETL</span><span>Star schema</span><span>SCD2</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/acme-security-data-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+
+      <!-- 08 · Egypt Market News Scraper -->
+      <article class="proj">
+        <div class="card-media card-media--contain"><img src="assets/projects/news-scraper.jpg" width="1400" height="511" loading="lazy" decoding="async" alt="Scrapability-audit table classifying 16 Egyptian and international market sources by what a plain scraper retrieves — clean text, caveat, or anti-bot wall"></div>
+        <div class="proj-body"><div class="no">08</div><h3>Egypt Market News Scraper</h3>
+          <p>Scrapability audit of 16 Egyptian &amp; international market sources — classifies each by what a plain scraper actually gets (clean text vs empty SPA shell vs anti-bot wall) with per-source engineering notes; feeds a downstream Egypt market-analysis pipeline.</p>
+          <div class="ts"><span>Python</span><span>requests</span><span>BeautifulSoup</span><span>Playwright</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/egypt-market-news-scraper" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </article>
+
+      <!-- 09 · Automated Greenhouse System — gallery + write-up page -->
+      <article class="proj">
+        <div class="card-media"><img src="assets/projects/greenhouse.jpg" width="1100" height="733" loading="lazy" decoding="async" alt="Inside the cucumber greenhouse: rows of potted cucumber plants on drip-irrigation lines under a shade-cloth roof"></div>
+        <div class="card-thumbs" role="group" aria-label="More greenhouse images">
+          <button type="button" aria-current="true" data-full="assets/projects/greenhouse.jpg"><img src="assets/projects/greenhouse-thumb.jpg" width="420" height="280" loading="lazy" decoding="async" alt="Inside the cucumber greenhouse: rows of potted cucumber plants on drip-irrigation lines under a shade-cloth roof"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/greenhouse-control-network.jpg"><img src="assets/projects/greenhouse-control-network-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Control-network diagram: three sensors feed the Arduino, which switches the 220 V pump and fan through relays"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/greenhouse-irrigation-card.jpg"><img src="assets/projects/greenhouse-irrigation-card-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Irrigation well and filter manifold at the greenhouse"></button>
+        </div>
+        <div class="proj-body"><div class="no">09</div><h3>Automated Greenhouse System</h3>
+          <p>Arduino Uno control system with three feedback loops (air, soil moisture, nutrient solution) switching a 220&nbsp;V pump and fan through relays. In a 4-week split-greenhouse trial against a manually run side, the automated side was harvested 88% more often and produced 90% grade-1 cucumbers vs 60%.</p>
+          <div class="ts"><span>Arduino</span><span>C++</span><span>Sensors</span><span>Relays</span><span>Feedback control</span></div>
+          <a class="proj-link" href="greenhouse.html">Read the write-up →</a></div>
+      </article>
+
+    </div>
+
+    <div class="earlier reveal" data-r><h3 class="earlier-title">Earlier projects</h3></div>
+    <div class="projects-grid projects-grid--earlier">
+      <!-- Earlier · TenBok tennis-court booking (IB CS project, no public repo) -->
+      <article class="proj proj--compact">
+        <div class="card-media"><img src="assets/projects/tenbok-service.jpg" width="1280" height="800" loading="lazy" decoding="async" alt="Java service method that validates a new booking, saves it and sends the confirmation email"></div>
+        <div class="card-thumbs" role="group" aria-label="More TenBok code and design">
+          <button type="button" aria-current="true" data-full="assets/projects/tenbok-service.jpg"><img src="assets/projects/tenbok-service-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Java service method that validates a new booking, saves it and sends the confirmation email"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/tenbok-query.jpg"><img src="assets/projects/tenbok-query-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Spring Data repository with a native SQL query returning a court’s bookings within one day"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/tenbok-errors.jpg"><img src="assets/projects/tenbok-errors-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Global exception handler (@ControllerAdvice) that turns errors into a clean 400 response"></button>
+          <button type="button" aria-current="false" data-full="assets/projects/tenbok-overview.jpg"><img src="assets/projects/tenbok-overview-thumb.jpg" width="420" height="262" loading="lazy" decoding="async" alt="Flow diagram of the app: log in or sign up, booking screen, booking pop-up, confirmation email"></button>
+        </div>
+        <div class="proj-body"><h3>TenBok — Tennis Court Booking</h3>
+          <p>Web app for booking tennis courts at a sports club, built for my coach when he took over court management so players stopped waiting around for a free court. A layered Spring Boot REST API (controller → validation → service → repository, with custom exception handling) behind an Angular front end: sign-up and login, booking by court and hour, per-user booking history with a confirmation email, and a day view of which slots on a court are already taken.</p>
+          <div class="ts"><span>Java</span><span>Spring Boot</span><span>Angular</span><span>TypeScript</span><span>JPA / Hibernate</span></div>
+          <span class="proj-badge"><span class="dot"></span>IB Computer Science project</span></div>
+      </article>
+
+      <!-- Earlier · MNIST -->
+      <article class="proj proj--compact">
         <div class="card-media card-media--contain"><img src="assets/projects/mnist-from-scratch.jpg" width="1400" height="824" loading="lazy" decoding="async" alt="Architecture diagram of a from-scratch feed-forward network: 784 inputs, two ReLU dense layers, softmax over 10 classes, 90%+ MNIST accuracy"></div>
-        <div class="proj-body"><div class="no">06</div><h3>MNIST Neural Network From Scratch</h3>
+        <div class="proj-body"><h3>MNIST Neural Network From Scratch</h3>
           <p>Feed-forward network built from scratch in NumPy — forward/back-propagation, ReLU, softmax, dropout, SGD/Momentum; 90%+ on MNIST with no deep-learning frameworks.</p>
           <div class="ts"><span>Python</span><span>NumPy</span><span>Neural Networks</span></div>
           <a class="proj-link" href="https://github.com/SolyZak/Number-Classification" target="_blank" rel="noopener">View on GitHub ↗</a></div>
       </article>
 
-      <!-- 07 · Automated Greenhouse System (no repo link) -->
-      <article class="proj">
-        <div class="card-media"><img src="assets/projects/greenhouse.jpg" width="1100" height="733" loading="lazy" decoding="async" alt="Interior of an automated greenhouse: rows of potted plants on drip-irrigation lines under a shaded canopy"></div>
-        <div class="proj-body"><div class="no">07</div><h3>Automated Greenhouse System</h3>
-          <p>Arduino-based precision-agriculture system — automated irrigation and climate control; 88% higher harvest rate and 50% yield improvement vs manual control.</p>
-          <div class="ts"><span>Arduino</span><span>C++</span><span>IoT</span><span>Sensors</span><span>Automation</span></div></div>
-      </article>
-
-      <!-- 08 · Eden Security System — PRIVATE -->
-      <article class="proj">
-        <div class="card-media is-private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Private client work</span></div>
-        <div class="proj-body"><div class="no">08</div><h3>Eden Security System</h3>
-          <p>Built the machine-learning layer for a security company's operations platform — an image-classification model for site-survey panels plus an analytics dashboard and fraud-detection on top of the CRM. I own the data pipeline, model training and the dashboard's data layer. Private client work; details available under NDA.</p>
-          <div class="ts"><span>Python</span><span>FastAPI</span><span>scikit-learn</span><span>Computer Vision</span><span>PostgreSQL</span></div>
-          <span class="proj-badge"><span class="dot"></span>Private client work · under NDA</span></div>
-      </article>
-
-      <!-- 09 · Egypt Market News Scraper -->
-      <article class="proj">
-        <div class="card-media card-media--contain"><img src="assets/projects/news-scraper.jpg" width="1400" height="511" loading="lazy" decoding="async" alt="Scrapability-audit table classifying 16 Egyptian and international market sources by what a plain scraper retrieves — clean text, caveat, or anti-bot wall"></div>
-        <div class="proj-body"><div class="no">09</div><h3>Egypt Market News Scraper</h3>
-          <p>Scrapability audit of 16 Egyptian &amp; international market sources — classifies each by what a plain scraper actually gets (clean text vs empty SPA shell vs anti-bot wall) with per-source engineering notes; feeds a downstream Egypt market-analysis pipeline.</p>
-          <div class="ts"><span>Python</span><span>requests</span><span>BeautifulSoup</span><span>Playwright</span></div>
-          <a class="proj-link" href="https://github.com/SolyZak/egypt-market-news-scraper" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      <!-- Earlier · Student Performance AI -->
+      <article class="proj proj--compact">
+        <div class="card-media card-media--contain"><img src="assets/projects/student-performance.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="Correlation-matrix heatmap of 32 student-dataset features produced during the exploratory data analysis"></div>
+        <div class="proj-body"><h3>Student Performance AI</h3>
+          <p>7 ML models plus K-means clustering compared on the Kaggle student dataset (395 students, 32 features) — full EDA, correlation analysis, outlier detection and evaluation.</p>
+          <div class="ts"><span>Python</span><span>scikit-learn</span><span>TensorFlow</span><span>pandas</span></div>
+          <a class="proj-link" href="https://github.com/SolyZak/StudentPerformanceAI" target="_blank" rel="noopener">View on GitHub ↗</a></div>
       </article>
 
     </div>
@@ -445,7 +515,6 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 <!-- CONTACT -->
 <section class="scene contact" id="contact">
   <div class="wrap reveal" data-r>
-    <div class="eyebrow">// let's build something</div>
     <h2 class="thin">Have a problem worth<br>solving with data?</h2>
     <p class="mono"><a href="mailto:solimanzakaria23@gmail.com">solimanzakaria23@gmail.com</a></p>
     <a class="btn solid" href="mailto:solimanzakaria23@gmail.com">Start a conversation</a>
@@ -454,7 +523,7 @@ footer{padding:50px 0 40px;border-top:1px solid var(--line);position:relative;z-
 </main>
 
 <footer><div class="bigname thin" aria-hidden="true">Soly.</div>
-  <div class="wrap"><div class="foot"><span class="mono">© 2026 Soliman Shawkat</span><span>Built with Three.js + WebGL</span><span><a href="https://github.com/SolyZak" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/soliman-zakaria-873515226/" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:solimanzakaria23@gmail.com">Email</a></span></div></div>
+  <div class="wrap"><div class="foot"><span class="mono">© 2026 Soliman Zakaria</span><span>Built with Three.js + WebGL</span><span><a href="https://github.com/SolyZak" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/solimanzakaria/" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:solimanzakaria23@gmail.com">Email</a></span></div></div>
 </footer>
 <script type="importmap">
 { "imports": {
@@ -472,6 +541,9 @@ const IS_MOBILE = innerWidth <= 900;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function webglAvailable(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
 const STATIC = IS_MOBILE || REDUCE || !webglAvailable();
+// hiding the 3D sections changes the page height, so scroll-reveal trigger points must be recomputed
+const no3d=()=>{const c=document.documentElement.classList;if(c.contains('no3d'))return;c.add('no3d');if(window.ScrollTrigger)ScrollTrigger.refresh();};
+if(STATIC) no3d();
 
 if(!STATIC){
   // Three.js is fetched ONLY for the full 3D experience — phones / reduced-motion / no-WebGL never download it.
@@ -499,6 +571,8 @@ if(!STATIC){
     const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; pmrem.dispose();
   }catch(e){ renderer=null; }
 }
+if(!renderer) throw new Error('WebGL renderer unavailable');   // -> .catch below -> static fallback
+stageCanvas.addEventListener('webglcontextlost',no3d);
 
 function centerScale(model,target){
   // Scale FIRST, then recompute the bbox and re-center. Centering before scaling only works when the
@@ -520,7 +594,7 @@ if(renderer) loader.load('./nzxt_minitkl_-_mechanical_keyboard.glb',g=>{
   m.traverse(o=>{if(o.isMesh){o.material.transparent=true;kb.mats.push(o.material);}});
   if(g.animations&&g.animations.length){kb.mixer=new THREE.AnimationMixer(m);kb.mixer.clipAction(g.animations[0]).play();kb.dur=g.animations[0].duration||1;}
   kb.pivot=pv; kb.ready=true;
-},undefined,e=>console.error('kb',e));
+},undefined,e=>{console.error('kb',e);document.getElementById('anatomy').style.display='none';if(window.ScrollTrigger)ScrollTrigger.refresh();});   // no keyboard => no empty pinned section
 const anatomyEl=document.getElementById('anatomy');
 function updateKeyboard(){
   if(!kb.ready) return;
@@ -689,21 +763,22 @@ if(renderer){
 
 /* ---- skills keyboard ---- */
 function buildSkills(canvas){
-  const skills=[{n:'Python',f:'python/python-original'},{n:'Pandas',f:'pandas/pandas-original'},{n:'NumPy',f:'numpy/numpy-original'},{n:'PyTorch',f:'pytorch/pytorch-original'},{n:'sklearn',f:'scikitlearn/scikitlearn-original'},{n:'Spark',f:'apachespark/apachespark-original'},{n:'Kafka',f:'apachekafka/apachekafka-original'},{n:'Airflow',f:'apacheairflow/apacheairflow-original'},{n:'Postgres',f:'postgresql/postgresql-original'},{n:'Docker',f:'docker/docker-original'},{n:'Kubernetes',f:'kubernetes/kubernetes-plain'},{n:'AWS',f:'amazonwebservices/amazonwebservices-original'},{n:'FastAPI',f:'fastapi/fastapi-original'},{n:'React',f:'react/react-original'},{n:'TypeScript',f:'typescript/typescript-original'},{n:'Git',f:'git/git-original'},{n:'Terraform',f:'terraform/terraform-original'},{n:'Linux',f:'linux/linux-original'}];
+  const skills=[{n:'Python',f:'python/python-original'},{n:'SQL',f:null},{n:'Java',f:'java/java-original'},{n:'JS / TS',t:'JavaScript / TypeScript',f:'javascript/javascript-original'},{n:'NiFi',t:'Apache NiFi',f:null},{n:'Airflow',f:'apacheairflow/apacheairflow-original'},{n:'dbt',f:null},{n:'pandas',f:'pandas/pandas-original'},{n:'Postgres',t:'PostgreSQL',f:'postgresql/postgresql-original'},{n:'MySQL',f:'mysql/mysql-original'},{n:'SQLite',f:'sqlite/sqlite-original'},{n:'Power BI',f:null},{n:'Spring Boot',f:'spring/spring-original'},{n:'FastAPI',f:'fastapi/fastapi-original'},{n:'Flask',f:'flask/flask-original'},{n:'React',f:'react/react-original'},{n:'Azure',t:'Azure (Azure Databricks)',f:'azure/azure-original'},{n:'Spark',t:'Apache Spark (PySpark)',f:'apachespark/apachespark-original'},{n:'Docker',t:'Docker · Docker Compose',f:'docker/docker-original'},{n:'GH Actions',t:'GitHub Actions',f:'githubactions/githubactions-original'},{n:'Git',f:'git/git-original'},{n:'PyTorch',f:'pytorch/pytorch-original'},{n:'sklearn',t:'scikit-learn',f:'scikitlearn/scikitlearn-original'},{n:'CLIP',f:null},{n:'OpenCV',f:'opencv/opencv-original'}];
+  canvas.addEventListener('webglcontextlost',no3d);
   const r2=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});r2.setPixelRatio(Math.min(devicePixelRatio,1.5));r2.outputColorSpace=THREE.SRGBColorSpace;r2.toneMapping=THREE.ACESFilmicToneMapping;r2.toneMappingExposure=1.1;
   const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r2);sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;pm.dispose();
   sc.add(new THREE.AmbientLight(0xffffff,0.5));const k2=new THREE.DirectionalLight(0xffffff,1.5);k2.position.set(3,8,5);sc.add(k2);
   const a=new THREE.PointLight(0xdbe8ff,30,40);a.position.set(-7,5,4);sc.add(a);const b=new THREE.PointLight(0xffffff,24,40);b.position.set(7,5,2);sc.add(b);
   const c2=new THREE.PerspectiveCamera(38,1,0.1,100);c2.position.set(0,5.9,7.5);c2.lookAt(0,-0.8,0);
-  const board=new THREE.Group();sc.add(board);const geo=new RoundedBoxGeometry(1,0.55,1,4,0.12);const cols=6,rows=Math.ceil(skills.length/cols),gap=1.18;const keys=[];
-  function tex(sk,mat){const cv=document.createElement('canvas');cv.width=cv.height=256;const ctx=cv.getContext('2d');const apply=()=>{const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;mat.map=t;mat.needsUpdate=true;};const txt=()=>{ctx.clearRect(0,0,256,256);ctx.fillStyle='#39434f';ctx.font='bold 40px JetBrains Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sk.n.slice(0,9),128,128);apply();};const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.clearRect(0,0,256,256);ctx.drawImage(img,40,22,176,176);ctx.fillStyle='#5b6576';ctx.font='600 26px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sk.n.slice(0,11),128,228);apply();};img.onerror=txt;img.src=`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${sk.f}.svg`;}
+  const board=new THREE.Group();sc.add(board);const geo=new RoundedBoxGeometry(1,0.55,1,4,0.12);const cols=5,rows=Math.ceil(skills.length/cols),gap=1.18;const keys=[];
+  function tex(sk,mat){const cv=document.createElement('canvas');cv.width=cv.height=256;const ctx=cv.getContext('2d');const apply=()=>{const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;mat.map=t;mat.needsUpdate=true;};const txt=()=>{ctx.clearRect(0,0,256,256);ctx.fillStyle='#39434f';ctx.font='bold 40px JetBrains Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sk.n.slice(0,9),128,128);apply();};const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.clearRect(0,0,256,256);ctx.drawImage(img,40,22,176,176);ctx.fillStyle='#5b6576';ctx.font='600 26px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sk.n.slice(0,11),128,228);apply();};img.onerror=txt;if(!sk.f){txt();return;}img.src=`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${sk.f}.svg`;}
   skills.forEach((sk,i)=>{const col=i%cols,row=Math.floor(i/cols);const g=new THREE.Group();const cap=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xeef2f8,metalness:0.12,roughness:0.58,emissive:new THREE.Color(0x000000)}));g.add(cap);const lm=new THREE.MeshBasicMaterial({transparent:true});tex(sk,lm);const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.82,0.82),lm);pl.rotation.x=-Math.PI/2;pl.position.y=0.30;g.add(pl);g.position.set((col-(cols-1)/2)*gap,0,(row-(rows-1)/2)*gap);board.add(g);keys.push({g,cap,phase:i*0.5});});
   const ray=new THREE.Raycaster();const ptr=new THREE.Vector2(-2,-2);let active=-1;const tip=document.getElementById('kbTip');
   canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';});
   canvas.addEventListener('pointerleave',()=>ptr.set(-2,-2));
   const KBDPR=Math.min(devicePixelRatio,1.5);
   function fit(){const w=canvas.clientWidth||1,h=canvas.clientHeight||1;if(canvas.width!==Math.floor(w*KBDPR)||canvas.height!==Math.floor(h*KBDPR)){r2.setSize(w,h,false);c2.aspect=w/h;c2.updateProjectionMatrix();}}
-  function loop(){fit();const t=clock.getElapsedTime();board.position.y=Math.sin(t*1.1)*0.28;ray.setFromCamera(ptr,c2);const hit=ray.intersectObjects(keys.map(k=>k.cap),false);active=hit.length?keys.map(k=>k.cap).indexOf(hit[0].object):-1;keys.forEach((k,i)=>{const wave=Math.sin(t*1.6+k.phase)*0.06;const press=(i===active)?-0.16:0;k.g.position.y+=((wave+press)-k.g.position.y)*0.2;k.cap.material.emissive.setHex(i===active?0x1e40af:0x000000);});tip.style.opacity=active>=0?1:0;if(active>=0)tip.textContent=skills[active].n;r2.render(sc,c2);kbRAF=requestAnimationFrame(loop);}
+  function loop(){fit();const t=clock.getElapsedTime();board.position.y=Math.sin(t*1.1)*0.28;ray.setFromCamera(ptr,c2);const hit=ray.intersectObjects(keys.map(k=>k.cap),false);active=hit.length?keys.map(k=>k.cap).indexOf(hit[0].object):-1;keys.forEach((k,i)=>{const wave=Math.sin(t*1.6+k.phase)*0.06;const press=(i===active)?-0.16:0;k.g.position.y+=((wave+press)-k.g.position.y)*0.2;k.cap.material.emissive.setHex(i===active?0x1e40af:0x000000);});tip.style.opacity=active>=0?1:0;if(active>=0)tip.textContent=skills[active].t||skills[active].n;r2.render(sc,c2);kbRAF=requestAnimationFrame(loop);}
   /* only run the skills keyboard while its section is on-screen and the tab is visible */
   let kbRAF=null, kbInView=true;
   function kbStart(){ if(kbRAF==null && kbInView && !document.hidden) kbRAF=requestAnimationFrame(loop); }
@@ -716,7 +791,7 @@ function buildSkills(canvas){
   kbStart();
 }
 buildSkills(document.getElementById('stackCanvas'));
-  }).catch(err=>console.warn('[3D] not loaded:',err));
+  }).catch(err=>{console.warn('[3D] not loaded:',err);no3d();});
 }
 
 /* software-dev window stack: shuffle the front card every few seconds */
@@ -840,5 +915,6 @@ document.querySelectorAll('.card-thumbs').forEach(strip=>{
   }));
 });
 </script>
+<script>document.addEventListener('touchstart',function(){},{passive:true});</script>
 </body>
 </html>
