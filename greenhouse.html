@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Greenhouse Control System — Soliman Zakaria</title>
+<meta name="description" content="An Arduino control system for irrigation and climate in a cucumber greenhouse, tested for four weeks against a manually run side of the same greenhouse.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230f1419'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Arial,sans-serif'%20font-size='20'%20font-weight='700'%20fill='white'%20text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1419;--mut:#556070;--soft:#f4f7fb;--line:rgba(8,20,40,.10);--accent:#2563eb;--panel:#eef3f9;
+  /* chart roles (validated pair: categorical slots 1 + 2) */
+  --auto:#257de0;--manual:#f47230;--grid:rgba(8,20,40,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:linear-gradient(180deg,#eef3f9 0,#fff 520px);-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,.7);border-bottom:1px solid var(--line)}
+nav .brand{font-weight:600;font-size:18px;text-decoration:none}
+nav .brand span{color:var(--accent)}
+.back{font-size:14px;color:var(--mut);text-decoration:none}
+.back:hover{color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 40px}
+header{padding:80px 0 36px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{font-weight:200;font-size:clamp(36px,5.4vw,64px);letter-spacing:-.03em;line-height:1.02;margin-top:14px}
+.lede{margin-top:20px;font-size:clamp(17px,1.6vw,20px);color:var(--mut);font-weight:300;max-width:640px}
+.tags{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+.tags{padding-bottom:3px}
+.tags span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#3a4552;padding:5px 11px;border-radius:7px;
+  background:linear-gradient(180deg,#ffffff 0%,#eef2f8 100%);border:1px solid rgba(8,20,40,.13);
+  box-shadow:0 3px 0 #cfd8e5,0 4px 8px rgba(10,30,60,.10),inset 0 1px 0 #fff;
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tags span:active{transform:translateY(3px);box-shadow:0 0 0 #cfd8e5,0 1px 2px rgba(10,30,60,.10),inset 0 1px 2px rgba(10,30,60,.08)}
+@media (prefers-reduced-motion: reduce){.tags span{transition:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 48px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 8px 24px rgba(10,30,60,.05)}
+.stat .v{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.stat .l{margin-top:6px;font-size:14px;color:var(--mut);line-height:1.45}
+figure{margin:0 0 48px}
+figure img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#fff}
+figcaption{margin-top:10px;font-size:13px;color:var(--mut)}
+section{margin-bottom:56px}
+h2{font-weight:300;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;line-height:1.1;margin-bottom:14px}
+h3{font-size:17px;font-weight:600;margin-bottom:4px}
+p{color:#2b3440;font-weight:300;font-size:17px}
+p+p{margin-top:12px}
+.loops{display:grid;gap:14px;margin:22px 0 32px;counter-reset:loop}
+.loop{display:grid;grid-template-columns:44px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.loop .n{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px;padding-top:2px}
+.loop p{font-size:15.5px}
+.split{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+.split figure{margin:22px 0 0}
+.split .loops{margin-bottom:0}
+figure.wide{margin:28px 0 0}
+/* charts */
+.chart{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 22px 16px;margin:22px 0 10px;position:relative}
+.chart h3{font-size:16px}
+.chart .sub{font-size:13.5px;color:var(--mut);margin-bottom:12px}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{font-family:'JetBrains Mono',monospace;font-size:12px;fill:var(--mut)}
+.chart svg text.val{fill:var(--ink);font-weight:500}
+.chart svg .hit{fill:transparent;cursor:default}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .12s;white-space:nowrap;transform:translate(-50%,-115%)}
+details{margin-top:10px;font-size:14px;color:var(--mut)}
+summary{cursor:pointer}
+table{border-collapse:collapse;margin-top:10px;font-size:14px;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+ul.limits{margin:14px 0 0 20px;color:#2b3440;font-weight:300}
+ul.limits li{margin-bottom:8px}
+.note{margin-top:28px;padding:16px 20px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:14.5px;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:13px;color:var(--mut)}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:720px){
+  nav{padding:16px 22px}.wrap{padding:0 22px}
+  header{padding:52px 0 28px}
+  .stats{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .loop{grid-template-columns:34px 1fr;padding:16px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">Soly<span>.</span></a>
+  <a class="back" href="index.html#projects">← Back to projects</a>
+</nav>
+
+<main>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Project · 2020–2021</div>
+    <h1>Automated Greenhouse Control System</h1>
+    <p class="lede">An Arduino control system for irrigation and climate in a cucumber greenhouse, tested for four weeks against a manually run side of the same greenhouse.</p>
+    <div class="tags"><span>Arduino Uno</span><span>C++</span><span>DHT11</span><span>Soil-moisture sensor</span><span>Relays</span><span>Feedback control</span></div>
+  </header>
+
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><div class="v">+88%</div><div class="l">harvest collections per week on the automated side (3.75 vs 2)</div></div>
+    <div class="stat" role="listitem"><div class="v">90% vs 60%</div><div class="l">of cucumbers graded grade 1, automated vs manual</div></div>
+    <div class="stat" role="listitem"><div class="v">3</div><div class="l">sensor feedback loops: air, soil and nutrient solution</div></div>
+  </div>
+
+  <figure>
+    <img src="assets/projects/greenhouse.jpg" width="1100" height="733" alt="Inside the cucumber greenhouse: rows of potted cucumber plants on drip-irrigation lines under a shade-cloth roof">
+    <figcaption>The cucumber greenhouse where the trial ran.</figcaption>
+  </figure>
+
+  <section>
+    <h2>The question</h2>
+    <p>How much does automating a greenhouse with a cheap, open-source microcontroller actually improve on running it by hand?</p>
+    <p>To test it fairly, one greenhouse was split down the middle. Each side got 10 cucumber plantlets, the same water source and the same fertiliser. One side was watered and checked by hand every day. The other was run by an Arduino Uno reading three sets of sensors.</p>
+  </section>
+
+  <section>
+    <h2>The control system</h2>
+    <p>The Arduino reads each sensor, compares the reading with a set range, and switches the pump or fan when it leaves that range.</p>
+    <div class="split">
+      <div class="loops">
+      <div class="loop"><div class="n">01</div><div><h3>Air: temperature and humidity → fan</h3><p>A DHT11 sensor streams air temperature and humidity. When either leaves its range (20–38 °C, 40–75 % humidity), the Arduino switches the fan on through a relay. The region is hot and the plants are watered daily, so the system only ever needs to bring readings down.</p></div></div>
+      <div class="loop"><div class="n">02</div><div><h3>Soil: moisture → irrigation pump</h3><p>The pump runs on a daily schedule. A soil-moisture probe, read as levels 0–6, is the backstop: if moisture drops below level 3, the Arduino runs the pump for an extra 5 minutes. That covers power cuts and anything else that stops the scheduled watering.</p></div></div>
+      <div class="loop"><div class="n">03</div><div><h3>Nutrient solution: temperature</h3><p>A probe in the tank of water and fertiliser reports the solution’s temperature, shown with the other readings on a screen inside the greenhouse.</p></div></div>
+    </div>
+      <figure>
+        <img src="assets/projects/greenhouse-irrigation.jpg" width="960" height="1280" loading="lazy" alt="The greenhouse irrigation setup: a brick-lined well with pipes rising to a concrete block carrying two filters and valves, potted plants in the background">
+        <figcaption>Irrigation well and filter manifold at the greenhouse.</figcaption>
+      </figure>
+    </div>
+    <figure class="wide">
+        <img src="assets/projects/greenhouse-control-network.jpg" width="1440" height="900" loading="lazy" alt="Control-network diagram: three sensors send data to the Arduino, which drives two relays that switch the 220 V pump and fan; a transformer supplies 5 V to the Arduino and sensors">
+        <figcaption>Control network. The Arduino’s pins give 5 V, but the pump and fan run on 220 V AC, so each is switched through a relay. A transformer powers the board and sensors.</figcaption>
+      </figure>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <p>Over four weeks, the automated side was ready to harvest 15 times against 8 for the manual side, an average of 3.75 collections a week against 2. Its cucumbers were also better: 90% were graded grade 1, against 60%.</p>
+
+    <div class="chart" id="chartCollections">
+      <h3>Harvest collections per week</h3>
+      <div class="sub">How many times each side’s cucumbers were collected as fully grown</div>
+      <div class="legend"><span><i style="background:var(--auto)"></i>Automated</span><span><i style="background:var(--manual)"></i>Manual</span></div>
+      <svg viewBox="0 0 640 260" height="260" role="img" aria-label="Grouped bar chart. Automated side: 4, 3, 4 and 4 collections in weeks 1 to 4. Manual side: 2 collections every week."></svg>
+      <div class="tip" aria-hidden="true"></div>
+    </div>
+
+    <div class="chart" id="chartGrade">
+      <h3>Share of cucumbers graded grade 1</h3>
+      <div class="sub">Graded on look, colour, shelf life, taste and smell. The rest were grade 2.</div>
+      <svg viewBox="0 0 640 130" height="130" role="img" aria-label="Bar chart. Automated side: 90 percent grade 1. Manual side: 60 percent grade 1."></svg>
+      <div class="tip" aria-hidden="true"></div>
+    </div>
+
+    <details>
+      <summary>Show the data as a table</summary>
+      <table>
+        <thead><tr><th>Measure</th><th class="num">Automated</th><th class="num">Manual</th></tr></thead>
+        <tbody>
+          <tr><td>Collections, week 1</td><td class="num">4</td><td class="num">2</td></tr>
+          <tr><td>Collections, week 2</td><td class="num">3</td><td class="num">2</td></tr>
+          <tr><td>Collections, week 3</td><td class="num">4</td><td class="num">2</td></tr>
+          <tr><td>Collections, week 4</td><td class="num">4</td><td class="num">2</td></tr>
+          <tr><td>Collections, total</td><td class="num">15</td><td class="num">8</td></tr>
+          <tr><td>Grade 1 share</td><td class="num">90%</td><td class="num">60%</td></tr>
+          <tr><td>Grade 2 share</td><td class="num">10%</td><td class="num">40%</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <p>The result points one way, but it’s a small trial, and these are the caveats.</p>
+    <ul class="limits">
+      <li><strong>Small sample.</strong> 10 plants per side, one greenhouse, one four-week run, with no repeat.</li>
+      <li><strong>It measures how often, not how much.</strong> The headline counts how often each side was ready to harvest, not the total weight picked. Weights were recorded for only 2 plants per side. The automated plants’ picks were heavier, roughly 6 against 4, but the unit wasn’t recorded.</li>
+      <li><strong>Grading was a judgement.</strong> Grades were assessed on look, colour, shelf life, taste and smell, not with a measured score.</li>
+    </ul>
+    <div class="note">Written up from my IB Computer Science Extended Essay (May 2021), using its data and diagram.</div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Soliman Zakaria</span><a class="back" href="index.html#projects">← Back to projects</a></div>
+</footer>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+  // bar with 4px rounded data-end, square at the baseline
+  const vbar=(x,y,w,h)=>{const r=Math.min(4,h,w/2);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;};
+  const hbar=(x,y,w,h)=>{const r=Math.min(4,w,h/2);return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`;};
+  function tipFor(box){
+    const tip=box.querySelector('.tip');
+    return {show(evt,html){const r=box.getBoundingClientRect();tip.innerHTML=html;tip.style.left=(evt.clientX-r.left)+'px';tip.style.top=(evt.clientY-r.top)+'px';tip.style.opacity=1;},hide(){tip.style.opacity=0;}};
+  }
+  const css=getComputedStyle(document.documentElement);
+  const C={auto:css.getPropertyValue('--auto').trim(),manual:css.getPropertyValue('--manual').trim(),grid:css.getPropertyValue('--grid').trim()};
+
+  /* chart 1: grouped bars, collections per week */
+  const fit=(svg,h,draw)=>{let last=0;const go=()=>{const w=Math.round(svg.parentElement.clientWidth-44);if(w===last||w<200)return;last=w;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${w} ${h}`);draw(w);};go();addEventListener('resize',go);};
+  (function(){
+    const box=document.getElementById('chartCollections'),svg=box.querySelector('svg'),tip=tipFor(box);
+    const weeks=['Week 1','Week 2','Week 3','Week 4'],auto=[4,3,4,4],man=[2,2,2,2];
+    fit(svg,260,(VW)=>{
+    const L=36,R=8,T=18,B=30,W=VW-L-R,H=260-T-B,max=4;
+    const y=v=>T+H-(v/max)*H;
+    for(let v=0;v<=max;v++){el('line',{x1:L,x2:L+W,y1:y(v),y2:y(v),stroke:v?C.grid:'rgba(8,20,40,.25)','stroke-width':1},svg);el('text',{x:L-10,y:y(v)+4,'text-anchor':'end'},svg).textContent=v;}
+    const gw=W/weeks.length,bw=Math.min(46,gw*0.3),gap=2;
+    weeks.forEach((wk,i)=>{
+      const cx=L+gw*i+gw/2;
+      [[auto[i],C.auto,'Automated',cx-bw-gap/2],[man[i],C.manual,'Manual',cx+gap/2]].forEach(([v,c,name,x])=>{
+        el('path',{d:vbar(x,y(v),bw,T+H-y(v)),fill:c},svg);
+        el('text',{x:x+bw/2,y:y(v)-6,'text-anchor':'middle',class:'val'},svg).textContent=v;
+      });
+      el('text',{x:cx,y:T+H+20,'text-anchor':'middle'},svg).textContent=wk;
+      const hit=el('rect',{x:cx-gw/2,y:T,width:gw,height:H,class:'hit'},svg);
+      const html=`<b>${wk}</b><br>Automated: ${auto[i]} · Manual: ${man[i]}`;
+      hit.addEventListener('pointermove',e=>tip.show(e,html));hit.addEventListener('pointerleave',tip.hide);
+    });
+    });
+  })();
+
+  /* chart 2: grade-1 share, horizontal bars on a 0–100% scale */
+  (function(){
+    const box=document.getElementById('chartGrade'),svg=box.querySelector('svg'),tip=tipFor(box);
+    const rows=[['Automated',90,C.auto],['Manual',60,C.manual]];
+    fit(svg,130,(VW)=>{
+    const L=96,R=48,T=6,W=VW-L-R,bh=30,rg=16;
+    const x=v=>L+(v/100)*W;
+    [0,50,100].forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:T,y2:T+rows.length*(bh+rg)-rg,stroke:v?C.grid:'rgba(8,20,40,.25)'},svg);el('text',{x:x(v),y:T+rows.length*(bh+rg)+8,'text-anchor':'middle'},svg).textContent=v+'%';});
+    rows.forEach(([name,v,c],i)=>{
+      const yy=T+i*(bh+rg);
+      el('text',{x:L-12,y:yy+bh/2+4,'text-anchor':'end'},svg).textContent=name;
+      el('path',{d:hbar(L,yy,x(v)-L,bh),fill:c},svg);
+      el('text',{x:x(v)+8,y:yy+bh/2+4,class:'val'},svg).textContent=v+'%';
+      const hit=el('rect',{x:L,y:yy-rg/2,width:W,height:bh+rg,class:'hit'},svg);
+      const html=`<b>${name}</b><br>Grade 1: ${v}% · Grade 2: ${100-v}%`;
+      hit.addEventListener('pointermove',e=>tip.show(e,html));hit.addEventListener('pointerleave',tip.hide);
+    });
+    });
+  })();
+})();
+</script>
+<script>document.addEventListener('touchstart',function(){},{passive:true});</script>
+</body>
+</html>
